@@ -1,0 +1,3110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capital Structure Builder | Capital Unlocked</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1e2d45;
+    --surface: #253552;
+    --surface2: #2c3d5e;
+    --surface3: #334669;
+    --border: #3a4f72;
+    --border2: #4a6090;
+    --text: #e8eef8;
+    --text2: #a8bcda;
+    --text3: #6a84a8;
+    --gold: #c9a84c;
+    --gold2: #e8c96a;
+    --gold3: #f5d98a;
+    --red: #e06060;
+    --green: #4cbf8a;
+    --blue: #7aabdf;
+    --purple: #a07ae0;
+    --orange: #e09050;
+
+    /* Capital stack layers */
+    --equity: #c9a84c;
+    --pref-equity: #e0824a;
+    --mezz: #9060d0;
+    --sub-debt: #5a8fd0;
+    --senior: #3aaf78;
+    --construction: #3aaab8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRID BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(201,168,76,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 24px 40px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    backdrop-filter: blur(10px);
+    background: rgba(30,45,69,0.92);
+    position: sticky;
+    top: 0;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-mark {
+    width: 36px;
+    height: 36px;
+    background: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 18px;
+    color: #000;
+  }
+
+  .logo-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--text2);
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  .logo-text strong {
+    display: block;
+    color: var(--text);
+    font-size: 13px;
+    letter-spacing: 0.1em;
+  }
+
+  .header-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    text-transform: uppercase;
+    border: 1px solid var(--gold);
+    padding: 4px 10px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .howto-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: var(--gold);
+    color: #000;
+    border: none;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-weight: 700;
+    transition: background 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .howto-btn:hover { background: var(--gold2); }
+
+  /* MAIN LAYOUT */
+  .app {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: calc(100vh - 73px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    padding: 0;
+    background: var(--surface);
+    overflow-y: auto;
+    max-height: calc(100vh - 73px);
+    position: sticky;
+    top: 73px;
+  }
+
+  .sidebar-section {
+    border-bottom: 1px solid var(--border);
+    padding: 20px;
+  }
+
+  .sidebar-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 12px;
+  }
+
+  .asset-btn {
+    width: 100%;
+    padding: 12px 14px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text2);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  .asset-btn:hover {
+    background: var(--surface2);
+    color: var(--text);
+    border-color: var(--border);
+  }
+
+  .asset-btn.active {
+    background: var(--surface3);
+    color: var(--gold);
+    border-color: var(--gold);
+  }
+
+  .asset-btn .asset-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+  }
+
+  .asset-btn.active .asset-tag {
+    color: var(--gold);
+    opacity: 0.6;
+  }
+
+  /* LAYER LEGEND */
+  .layer-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text2);
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+  }
+
+  /* MAIN CONTENT */
+  .main {
+    padding: 32px 40px;
+    overflow-y: auto;
+  }
+
+  .section-header {
+    margin-bottom: 32px;
+  }
+
+  .asset-class-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.1;
+  }
+
+  .asset-class-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* TWO-COLUMN LAYOUT */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 32px;
+    align-items: start;
+  }
+
+  /* CAPITAL STACK VISUAL */
+  .stack-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 28px;
+  }
+
+  .stack-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 20px;
+  }
+
+  .stack-visual {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-bottom: 24px;
+  }
+
+  .stack-layer {
+    position: relative;
+    cursor: pointer;
+    transition: all 0.2s;
+    overflow: hidden;
+  }
+
+  .stack-layer:hover .layer-inner {
+    filter: brightness(1.15);
+  }
+
+  .stack-layer.selected .layer-inner {
+    filter: brightness(0.88);
+    outline: 2px solid rgba(255,255,255,0.25);
+    outline-offset: -2px;
+  }
+
+  .layer-inner {
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.2s;
+  }
+
+  .layer-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .layer-icon {
+    font-size: 16px;
+    width: 24px;
+    text-align: center;
+  }
+
+  .layer-name {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.9);
+  }
+
+  .layer-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.55);
+    margin-top: 2px;
+  }
+
+  .layer-pct {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.9);
+  }
+
+  .layer-pct-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: rgba(255,255,255,0.4);
+    text-align: right;
+  }
+
+  .layer-right {
+    text-align: right;
+  }
+
+  /* STACK STATS */
+  .stack-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .stat-box {
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* LAYER DETAIL PANEL */
+  .detail-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .detail-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px;
+    transition: all 0.3s;
+  }
+
+  .detail-card.highlighted {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.04);
+  }
+
+  .detail-card-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 12px;
+  }
+
+  .detail-card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .detail-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+    margin-top: 10px;
+  }
+
+  .detail-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+  }
+
+  .detail-tag.gold { border-color: var(--gold); color: var(--gold); }
+  .detail-tag.red { border-color: var(--red); color: var(--red); }
+  .detail-tag.green { border-color: var(--green); color: var(--green); }
+  .detail-tag.blue { border-color: var(--blue); color: var(--blue); }
+  .detail-tag.purple { border-color: var(--purple); color: var(--purple); }
+
+  .detail-desc {
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--text2);
+  }
+
+  /* METRICS TABLE */
+  .metrics-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+  }
+
+  .metrics-table tr {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .metrics-table tr:last-child {
+    border-bottom: none;
+  }
+
+  .metrics-table td {
+    padding: 8px 0;
+    font-size: 12px;
+  }
+
+  .metrics-table td:first-child {
+    color: var(--text3);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    width: 50%;
+  }
+
+  .metrics-table td:last-child {
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    text-align: right;
+  }
+
+  .metrics-table td:last-child.gold { color: var(--gold); }
+  .metrics-table td:last-child.green { color: var(--green); }
+  .metrics-table td:last-child.red { color: var(--red); }
+  .metrics-table td:last-child.purple { color: var(--purple); }
+
+  /* DEAL BUILDER */
+  .builder-section {
+    margin-top: 40px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+  }
+
+  .builder-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .builder-sub {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 28px;
+  }
+
+  .builder-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .input-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text3);
+  }
+
+  .input-field {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+
+  .input-field:focus { border-color: var(--gold); }
+
+  .input-field::placeholder { color: var(--text3); }
+
+  select.input-field {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%235a5a70' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 32px;
+  }
+
+  /* SLIDER */
+  .slider-group {
+    margin-bottom: 16px;
+  }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .slider-name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text2);
+    letter-spacing: 0.08em;
+  }
+
+  .slider-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 3px;
+    border-radius: 0;
+    outline: none;
+    cursor: pointer;
+    -webkit-appearance: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 0;
+    cursor: pointer;
+    background: var(--gold);
+    border: 2px solid var(--bg);
+  }
+
+  /* LIVE OUTPUT STACK */
+  .output-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+    margin-top: 24px;
+  }
+
+  .output-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 20px;
+  }
+
+  .output-bar-container {
+    margin-bottom: 6px;
+  }
+
+  .output-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 3px;
+  }
+
+  .output-bar-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text2);
+    width: 130px;
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  .output-bar-track {
+    flex: 1;
+    height: 28px;
+    background: var(--surface2);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .output-bar-fill {
+    height: 100%;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+  }
+
+  .output-bar-pct {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(0,0,0,0.7);
+    white-space: nowrap;
+  }
+
+  .output-bar-amount {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    width: 90px;
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  /* OUTPUT METRICS */
+  .output-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .output-metric {
+    text-align: center;
+    padding: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+  }
+
+  .output-metric-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .output-metric-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 8px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .output-metric.alert .output-metric-val { color: var(--red); }
+  .output-metric.warn .output-metric-val { color: var(--orange); }
+  .output-metric.ok .output-metric-val { color: var(--green); }
+  .output-metric.gold .output-metric-val { color: var(--gold); }
+
+  /* WARNINGS */
+  .warnings-box {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .warning-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    border: 1px solid;
+  }
+
+  .warning-item.red { border-color: var(--red); color: var(--red); background: rgba(224,90,90,0.05); }
+  .warning-item.orange { border-color: var(--orange); color: var(--orange); background: rgba(201,122,58,0.05); }
+  .warning-item.green { border-color: var(--green); color: var(--green); background: rgba(76,175,130,0.05); }
+
+  /* GLOSSARY SECTION */
+  .glossary-section {
+    margin-top: 40px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+  }
+
+  .glossary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .gloss-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .gloss-card:hover {
+    border-color: var(--border2);
+    background: var(--surface2);
+  }
+
+  .gloss-card-term {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .gloss-card-def {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  .gloss-card-badge {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    margin-bottom: 8px;
+    border: 1px solid;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 28px;
+    border-bottom: none;
+  }
+
+  .tab {
+    padding: 0;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    color: var(--text3);
+    cursor: pointer;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-right: none;
+    border-bottom: none;
+    transition: all 0.15s;
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    min-height: 72px;
+    padding: 12px 16px 10px;
+    gap: 4px;
+  }
+
+  .tab:last-child { border-right: 1px solid var(--border); }
+
+  .tab .tab-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    color: var(--text3);
+    line-height: 1;
+    transition: color 0.15s;
+  }
+
+  .tab .tab-label {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text3);
+    line-height: 1.2;
+    transition: color 0.15s;
+  }
+
+  .tab .tab-desc {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--text3);
+    line-height: 1.3;
+    transition: color 0.15s;
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: all 0.2s;
+  }
+
+  .tab:hover {
+    background: var(--surface2);
+    border-color: var(--border2);
+  }
+
+  .tab:hover .tab-num { color: var(--text2); }
+  .tab:hover .tab-label { color: var(--text); }
+
+  .tab.active {
+    background: var(--surface3);
+    border-color: var(--gold);
+    border-bottom: 3px solid var(--gold);
+    z-index: 1;
+  }
+
+  .tab.active .tab-num { color: var(--gold); opacity: 0.7; }
+  .tab.active .tab-label { color: var(--gold); }
+  .tab.active .tab-desc {
+    color: var(--text2);
+    opacity: 1;
+    max-height: 40px;
+  }
+
+  /* Howto tab — utility, right-aligned, visually different */
+  .tab.howto-tab {
+    flex: 0 0 auto;
+    min-width: 120px;
+    background: transparent;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    margin-left: 12px;
+    align-items: center;
+    justify-content: center;
+    min-height: 72px;
+  }
+  .tab.howto-tab .tab-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+  }
+  .tab.howto-tab:hover .tab-label { color: var(--text2); }
+  .tab.howto-tab.active { border-color: var(--border2); border-bottom-color: var(--text3); }
+  .tab.howto-tab.active .tab-label { color: var(--text2); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+  /* TOOLTIP */
+  .tooltip {
+    position: relative;
+    display: inline-block;
+    cursor: help;
+    border-bottom: 1px dashed var(--text3);
+  }
+
+  .tooltip:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface3);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    font-size: 11px;
+    padding: 8px 12px;
+    width: 220px;
+    line-height: 1.5;
+    z-index: 100;
+    font-family: 'IBM Plex Sans', sans-serif;
+    pointer-events: none;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in {
+    animation: fadeIn 0.3s ease forwards;
+  }
+
+  /* PULSE ON SELECTED */
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(201,168,76,0); }
+    50% { box-shadow: 0 0 12px 2px rgba(201,168,76,0.2); }
+  }
+
+  .stack-layer.selected {
+    animation: glow 2s ease infinite;
+  }
+
+  /* WATERFALL section */
+  .waterfall-item {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 2px;
+    position: relative;
+  }
+
+  .waterfall-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    width: 24px;
+    flex-shrink: 0;
+  }
+
+  .waterfall-bar {
+    height: 32px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: width 0.4s;
+  }
+
+  .waterfall-connector {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    margin-left: 8px;
+  }
+
+  /* HOW TO USE TAB */
+  .guide-hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 36px 40px;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .guide-hero::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 300px; height: 100%;
+    background: linear-gradient(135deg, transparent 40%, rgba(201,168,76,0.04));
+    pointer-events: none;
+  }
+  .guide-hero-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+  .guide-hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    color: var(--text);
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+  .guide-hero-sub {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.7;
+    max-width: 640px;
+  }
+
+  .guide-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .guide-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+    transition: border-color 0.15s;
+  }
+  .guide-card:hover { border-color: var(--border2); }
+
+  .guide-card-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 40px;
+    font-weight: 900;
+    color: rgba(201,168,76,0.15);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .guide-card-title {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .guide-card-body {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+
+  .guide-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .guide-section-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+  }
+  .guide-section-header:hover { background: var(--surface2); }
+  .guide-section-title {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .guide-section-title .tab-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 2px 6px;
+  }
+  .guide-chevron {
+    font-size: 12px;
+    color: var(--text3);
+    transition: transform 0.2s;
+  }
+  .guide-section.open .guide-chevron { transform: rotate(180deg); }
+  .guide-section-body {
+    display: none;
+    padding: 20px 24px;
+  }
+  .guide-section.open .guide-section-body { display: block; }
+
+  .guide-step {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+    align-items: flex-start;
+  }
+  .guide-step-num {
+    width: 24px;
+    height: 24px;
+    background: var(--gold);
+    color: #000;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .guide-step-text {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.65;
+  }
+  .guide-step-text strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .guide-tip {
+    background: rgba(201,168,76,0.06);
+    border-left: 3px solid var(--gold);
+    padding: 12px 16px;
+    margin: 12px 0;
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.65;
+  }
+  .guide-tip strong { color: var(--gold); }
+
+  .guide-warn {
+    background: rgba(224,90,90,0.05);
+    border-left: 3px solid var(--red);
+    padding: 12px 16px;
+    margin: 12px 0;
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.65;
+  }
+  .guide-warn strong { color: var(--red); }
+
+  .guide-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 12px;
+  }
+  .guide-table th {
+    background: var(--surface3);
+    border: 1px solid var(--border2);
+    padding: 8px 12px;
+    text-align: left;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    font-weight: normal;
+  }
+  .guide-table td {
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    color: var(--text2);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  .guide-table td:first-child {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .guide-table tr:nth-child(even) td { background: var(--surface2); }
+
+  .guide-embed-box {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    padding: 14px 18px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+    margin: 12px 0;
+    line-height: 1.6;
+    word-break: break-all;
+  }
+
+  .curriculum-row {
+    display: flex;
+    gap: 0;
+    margin-bottom: 8px;
+  }
+  .curriculum-week {
+    background: var(--gold);
+    color: #000;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    padding: 10px 12px;
+    min-width: 80px;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .curriculum-content {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: none;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--text2);
+    flex: 1;
+    line-height: 1.5;
+  }
+  .curriculum-content strong { color: var(--text); font-size: 12px; display: block; margin-bottom: 2px; }
+
+  /* MOBILE */
+  @media (max-width: 1100px) {
+    .content-grid { grid-template-columns: 1fr; }
+    .app { grid-template-columns: 1fr; }
+    .sidebar {
+      position: static;
+      max-height: none;
+      display: block;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-section { border-bottom: 1px solid var(--border); }
+    .guide-grid { grid-template-columns: 1fr; }
+    .main { padding: 16px 20px; }
+    .tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .tab { white-space: nowrap; flex-shrink: 0; }
+    header { padding: 16px 20px; }
+    .header-right { gap: 8px; }
+    .howto-btn { font-size: 9px; padding: 6px 10px; }
+    .header-tag { display: none; }
+    .builder-grid { grid-template-columns: 1fr; }
+    .output-metrics { grid-template-columns: 1fr 1fr; }
+    .asset-class-name { font-size: 26px; }
+    .detail-panel { margin-top: 20px; }
+    .stack-stats { grid-template-columns: 1fr 1fr 1fr; }
+    /* Action bars stack on mobile */
+    [style*="display:flex; align-items:center; justify-content:space-between"] {
+      flex-direction: column;
+      align-items: flex-start !important;
+    }
+  }
+  @media (max-width: 600px) {
+    .modal { width: 98vw; }
+    .modal-top { padding: 20px; }
+    .modal-body { padding: 16px 20px; }
+    .output-metrics { grid-template-columns: 1fr 1fr; }
+    .glossary-grid { grid-template-columns: 1fr; }
+    .guide-grid { grid-template-columns: 1fr; }
+    .waterfall-item .output-bar-label { width: 140px; font-size: 9px; }
+  }
+
+  /* ── ONBOARDING MODAL ─────────────────────────── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,18,30,0.85);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+    animation: fadeIn 0.3s ease;
+  }
+  .modal-overlay.hidden { display: none; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    width: 620px;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    animation: slideUp 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .modal-top {
+    background: linear-gradient(135deg, var(--surface2) 0%, var(--surface3) 100%);
+    padding: 32px 36px 28px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  .modal-top::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 36px; right: 36px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+  }
+  .modal-eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: var(--text);
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  .modal-subtitle {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.65;
+  }
+
+  .modal-body { padding: 28px 36px; }
+
+  .modal-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-bottom: 28px;
+  }
+  .modal-step {
+    display: flex;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+  .modal-step:last-child { border-bottom: none; }
+  .modal-step-badge {
+    width: 32px;
+    height: 32px;
+    background: var(--gold);
+    color: #000;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .modal-step-content { flex: 1; }
+  .modal-step-title {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .modal-step-desc {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+  .modal-step-tab {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 2px 7px;
+    margin-bottom: 5px;
+  }
+
+  .modal-footer {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 4px;
+  }
+  .modal-skip {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    background: none;
+    border: none;
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: underline;
+  }
+  .modal-skip:hover { color: var(--text2); }
+  .modal-start {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: var(--gold);
+    color: #000;
+    border: none;
+    padding: 12px 28px;
+    cursor: pointer;
+    transition: background 0.15s;
+    flex: 1;
+    text-align: center;
+  }
+  .modal-start:hover { background: var(--gold2); }
+  .modal-tour-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: transparent;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    padding: 12px 20px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .modal-tour-btn:hover { background: rgba(201,168,76,0.1); }
+
+  /* ── WELCOME BANNER ───────────────────────────── */
+  .welcome-banner {
+    background: linear-gradient(90deg, var(--surface2) 0%, var(--surface3) 60%, rgba(201,168,76,0.08) 100%);
+    border-bottom: 1px solid var(--border);
+    border-left: 4px solid var(--gold);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    position: relative;
+    z-index: 5;
+  }
+  .welcome-banner.hidden { display: none; }
+  .banner-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1;
+  }
+  .banner-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .banner-text { flex: 1; }
+  .banner-title {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .banner-sub {
+    font-size: 11px;
+    color: var(--text2);
+    line-height: 1.4;
+  }
+  .banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .banner-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .banner-btn.primary {
+    background: var(--gold);
+    color: #000;
+    border: none;
+    font-weight: 700;
+  }
+  .banner-btn.primary:hover { background: var(--gold2); }
+  .banner-btn.ghost {
+    background: transparent;
+    color: var(--text3);
+    border: 1px solid var(--border2);
+  }
+  .banner-btn.ghost:hover { color: var(--text2); border-color: var(--text3); }
+  .banner-close {
+    background: none;
+    border: none;
+    color: var(--text3);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px 8px;
+    line-height: 1;
+    transition: color 0.15s;
+  }
+  .banner-close:hover { color: var(--text); }
+
+  /* ── GUIDED TOUR ──────────────────────────────── */
+  .tour-spotlight {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    pointer-events: none;
+  }
+  .tour-spotlight.active { pointer-events: all; }
+  .tour-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(10,18,30,0.7);
+  }
+  .tour-highlight {
+    position: absolute;
+    box-shadow: 0 0 0 4px var(--gold), 0 0 0 9999px rgba(10,18,30,0.7);
+    pointer-events: none;
+    transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+    z-index: 901;
+  }
+  .tour-tooltip {
+    position: absolute;
+    background: var(--surface);
+    border: 1px solid var(--gold);
+    padding: 18px 20px;
+    width: 300px;
+    z-index: 902;
+    animation: fadeIn 0.25s ease;
+    pointer-events: all;
+  }
+  .tour-tooltip::before {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: var(--surface);
+    border-left: 1px solid var(--gold);
+    border-top: 1px solid var(--gold);
+  }
+  .tour-tooltip.arrow-top::before {
+    top: -6px; left: 20px;
+    transform: rotate(45deg);
+  }
+  .tour-tooltip.arrow-left::before {
+    left: -6px; top: 20px;
+    transform: rotate(-45deg);
+  }
+  .tour-step-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .tour-step-title {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .tour-step-desc {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+  .tour-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .tour-dots {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+  .tour-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--border2);
+    transition: background 0.2s;
+  }
+  .tour-dot.active { background: var(--gold); }
+  .tour-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 7px 14px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+  .tour-btn.next { background: var(--gold); color: #000; font-weight: 700; }
+  .tour-btn.next:hover { background: var(--gold2); }
+  .tour-btn.skip-tour { background: transparent; color: var(--text3); border: 1px solid var(--border2); }
+  .tour-btn.skip-tour:hover { color: var(--text2); }
+  .tour-hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ── ONBOARDING MODAL ───────────────────────────────── -->
+<div class="modal-overlay" id="onboarding-modal">
+  <div class="modal">
+    <div class="modal-top">
+      <div class="modal-eyebrow">Capital Unlocked · Member Tool</div>
+      <div class="modal-title">Your capital stack reference, deal builder, and exit simulator. All in one place.</div>
+      <div class="modal-subtitle">Four tabs. Start left, work right. Takes about 10 minutes to walk through everything once.</div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-steps">
+        <div class="modal-step">
+          <div class="modal-step-badge">1</div>
+          <div class="modal-step-content">
+            <div class="modal-step-tab">Explore Stack</div>
+            <div class="modal-step-title">Pick your asset class → click any layer to understand what it is and what it costs.</div>
+          </div>
+        </div>
+        <div class="modal-step">
+          <div class="modal-step-badge">2</div>
+          <div class="modal-step-content">
+            <div class="modal-step-tab">Deal Builder</div>
+            <div class="modal-step-title">Enter your deal size, drag the sliders → get instant feedback on whether your structure is bankable.</div>
+          </div>
+        </div>
+        <div class="modal-step">
+          <div class="modal-step-badge">3</div>
+          <div class="modal-step-content">
+            <div class="modal-step-tab">Return Waterfall</div>
+            <div class="modal-step-title">Enter your exit numbers → see exactly what every party receives, in the right sequence.</div>
+          </div>
+        </div>
+        <div class="modal-step">
+          <div class="modal-step-badge">4</div>
+          <div class="modal-step-content">
+            <div class="modal-step-tab">Deep Glossary</div>
+            <div class="modal-step-title">18 terms explained like a practitioner, not a textbook. Read before investor calls.</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-skip" onclick="closeModal()">Skip</button>
+        <button class="modal-tour-btn" onclick="closeModalStartTour()">Take the Tour →</button>
+        <button class="modal-start" onclick="closeModal()">Start with Explore Stack →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── GUIDED TOUR ────────────────────────────────────── -->
+<div class="tour-spotlight tour-hidden" id="tour-overlay">
+  <div class="tour-highlight" id="tour-highlight"></div>
+  <div class="tour-tooltip" id="tour-tooltip">
+    <div class="tour-step-label" id="tour-step-label">Step 1 of 6</div>
+    <div class="tour-step-title" id="tour-step-title"></div>
+    <div class="tour-step-desc" id="tour-step-desc"></div>
+    <div class="tour-nav">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:8px;">
+        <button class="tour-btn skip-tour" onclick="endTour()">Exit Tour</button>
+        <button class="tour-btn next" id="tour-next-btn" onclick="tourNext()">Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">C</div>
+    <div class="logo-text">
+      <strong>Capital Structure Builder</strong>
+      Capital Unlocked · Private Network
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="howto-btn" onclick="activateHowTo()">⬤ &nbsp;How to Use This Tool</button>
+    <div class="header-tag">MEMBER TOOL v1.0</div>
+  </div>
+</header>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <!-- START HERE CALLOUT -->
+    <div style="background: var(--gold); padding: 12px 16px; display: flex; align-items: center; gap: 10px;">
+      <div style="font-size: 18px; line-height:1;">→</div>
+      <div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:9px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:#000; margin-bottom:2px;">Start Here</div>
+        <div style="font-family:'IBM Plex Sans',sans-serif; font-size:11px; color:rgba(0,0,0,0.7); line-height:1.4;">Pick your asset class below to load its capital stack</div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Asset Class</div>
+      <button class="asset-btn active" onclick="setAsset('multifamily')" id="btn-multifamily">
+        Multifamily <span class="asset-tag">MF</span>
+      </button>
+      <button class="asset-btn" onclick="setAsset('commercial')" id="btn-commercial">
+        Commercial / Office <span class="asset-tag">CRE</span>
+      </button>
+      <button class="asset-btn" onclick="setAsset('construction')" id="btn-construction">
+        Ground-Up Construction <span class="asset-tag">CONST</span>
+      </button>
+      <button class="asset-btn" onclick="setAsset('bridge')" id="btn-bridge">
+        Bridge / Value-Add <span class="asset-tag">BRG</span>
+      </button>
+      <button class="asset-btn" onclick="setAsset('industrial')" id="btn-industrial">
+        Industrial / Warehouse <span class="asset-tag">IND</span>
+      </button>
+      <button class="asset-btn" onclick="setAsset('hotel')" id="btn-hotel">
+        Hospitality / Hotel <span class="asset-tag">HTL</span>
+      </button>
+      <button class="asset-btn" onclick="setAsset('business')" id="btn-business">
+        Business Acquisition <span class="asset-tag">ACQ</span>
+      </button>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Stack Layers</div>
+      <div class="layer-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--equity)"></div>Common Equity</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--pref-equity)"></div>Preferred Equity</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--mezz)"></div>Mezzanine Debt</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--sub-debt)"></div>Subordinate / B-Note</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--senior)"></div>Senior Debt</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--construction)"></div>Construction Loan</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Quick Ref</div>
+      <div style="font-size:11px; color:var(--text3); line-height:1.8; font-family:'IBM Plex Mono',monospace;">
+        LTV = Loan-to-Value<br>
+        LTC = Loan-to-Cost<br>
+        DSCR = Debt Svc Coverage<br>
+        IRR = Int. Rate of Return<br>
+        CoC = Cash-on-Cash<br>
+        GP = General Partner<br>
+        LP = Limited Partner<br>
+        Pari Passu = Equal footing<br>
+        Waterfall = Return order<br>
+        Recourse = Personal liability
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab active" onclick="setTab('explore')">
+        <span class="tab-num">01</span>
+        <span class="tab-label">Explore Stack</span>
+        <span class="tab-desc">Pick asset class → click a layer</span>
+      </button>
+      <button class="tab" onclick="setTab('builder')">
+        <span class="tab-num">02</span>
+        <span class="tab-label">Deal Builder</span>
+        <span class="tab-desc">Input your deal → check structure</span>
+      </button>
+      <button class="tab" onclick="setTab('waterfall')">
+        <span class="tab-num">03</span>
+        <span class="tab-label">Return Waterfall</span>
+        <span class="tab-desc">Simulate exit → see who gets what</span>
+      </button>
+      <button class="tab" onclick="setTab('glossary')">
+        <span class="tab-num">04</span>
+        <span class="tab-label">Deep Glossary</span>
+        <span class="tab-desc">Every term, practitioner-level</span>
+      </button>
+      <button class="tab howto-tab" onclick="setTab('howto')">
+        <span class="tab-label">? How to Use</span>
+      </button>
+    </div>
+
+    <!-- TAB: EXPLORE -->
+    <div class="tab-content active" id="tab-explore">
+
+      <!-- ACTION BAR -->
+      <div style="background:var(--surface2); border:1px solid var(--border); border-left:4px solid var(--gold); padding:14px 20px; margin-bottom:24px; display:flex; align-items:center; justify-content:space-between; gap:16px;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="background:var(--gold); color:#000; font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:700; padding:4px 10px; letter-spacing:0.1em;">TAB 01</div>
+          <div>
+            <div style="font-family:'IBM Plex Sans',sans-serif; font-size:13px; font-weight:600; color:var(--text); margin-bottom:2px;">Explore Stack · Understand how your asset class is financed</div>
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--text3);">You selected an asset class on the left → now click any colored layer in the stack to see what it is, what it costs, and how enforcement works</div>
+          </div>
+        </div>
+        <button onclick="switchTab('builder')" style="background:transparent; border:1px solid var(--gold); color:var(--gold); font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:0.12em; text-transform:uppercase; padding:8px 14px; cursor:pointer; white-space:nowrap; transition:all 0.15s;" onmouseover="this.style.background='rgba(201,168,76,0.1)'" onmouseout="this.style.background='transparent'">Next: Deal Builder →</button>
+      </div>
+
+      <div class="section-header">
+        <div class="asset-class-name" id="asset-title">Multifamily</div>
+        <div class="asset-class-sub" id="asset-sub">Stabilized · 100+ Units · Institutional Grade</div>
+      </div>
+
+      <div class="content-grid">
+        <!-- LEFT: STACK VISUAL -->
+        <div>
+          <div class="stack-container">
+            <div class="stack-title">Capital Stack · <span style="color:var(--gold);">Click any layer below to explore it</span></div>
+            <div class="stack-visual" id="stack-visual">
+              <!-- Generated by JS -->
+            </div>
+            <div class="stack-stats" id="stack-stats">
+              <!-- Generated by JS -->
+            </div>
+          </div>
+
+          <!-- LAYER DETAIL (shown when clicked) -->
+          <div id="layer-detail-container" style="margin-top:20px; display:none;">
+            <!-- Generated by JS -->
+          </div>
+        </div>
+
+        <!-- RIGHT: OVERVIEW PANEL -->
+        <div class="detail-panel" id="overview-panel" style="position:relative;">
+          <div id="context-panel-header" style="background:var(--gold); padding:8px 14px; margin-bottom:0; display:flex; align-items:center; justify-content:space-between; position:sticky; top:73px; z-index:4;">
+            <span style="font-family:'IBM Plex Mono',monospace; font-size:9px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:#000;" id="context-panel-label">Context · Multifamily</span>
+            <span style="font-family:'IBM Plex Mono',monospace; font-size:9px; color:rgba(0,0,0,0.6); letter-spacing:0.1em;">READ THIS PANEL</span>
+          </div>
+          <!-- Generated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: BUILDER -->
+    <div class="tab-content" id="tab-builder">
+
+      <!-- ACTION BAR -->
+      <div style="background:var(--surface2); border:1px solid var(--border); border-left:4px solid var(--gold); padding:14px 20px; margin-bottom:24px; display:flex; align-items:center; justify-content:space-between; gap:16px;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="background:var(--gold); color:#000; font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:700; padding:4px 10px; letter-spacing:0.1em;">TAB 02</div>
+          <div>
+            <div style="font-family:'IBM Plex Sans',sans-serif; font-size:13px; font-weight:600; color:var(--text); margin-bottom:2px;">Deal Builder · Structure your actual deal and check if it's bankable</div>
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--text3);">Enter your deal size → drag sliders to allocate each capital layer → watch warnings fire if your structure is outside institutional norms</div>
+          </div>
+        </div>
+        <button onclick="switchTab('waterfall')" style="background:transparent; border:1px solid var(--gold); color:var(--gold); font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:0.12em; text-transform:uppercase; padding:8px 14px; cursor:pointer; white-space:nowrap; transition:all 0.15s;" onmouseover="this.style.background='rgba(201,168,76,0.1)'" onmouseout="this.style.background='transparent'">Next: Return Waterfall →</button>
+      </div>
+
+      <div style="margin-bottom:24px;">
+        <div class="builder-title">Deal Structure Builder</div>
+        <div class="builder-sub">Enter your deal parameters. Adjust layer allocations. Get instant feedback on structure health.</div>
+      </div>
+
+      <div class="builder-grid">
+        <div class="input-group">
+          <div class="input-label">Total Capitalization ($)</div>
+          <input type="number" class="input-field" id="b-total" value="10000000" oninput="updateBuilder()">
+        </div>
+        <div class="input-group">
+          <div class="input-label">Asset Type</div>
+          <select class="input-field" id="b-type" onchange="updateBuilder()">
+            <option value="multifamily">Multifamily</option>
+            <option value="commercial">Commercial</option>
+            <option value="construction">Construction</option>
+            <option value="bridge">Bridge / Value-Add</option>
+            <option value="industrial">Industrial</option>
+            <option value="business">Business Acquisition</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <div class="input-label">Target IRR (%)</div>
+          <input type="number" class="input-field" id="b-irr" value="18" oninput="updateBuilder()">
+        </div>
+        <div class="input-group">
+          <div class="input-label">Hold Period (Years)</div>
+          <input type="number" class="input-field" id="b-hold" value="5" oninput="updateBuilder()">
+        </div>
+      </div>
+
+      <!-- SLIDERS -->
+      <div style="background:var(--surface); border:1px solid var(--border); padding:24px; margin-bottom:20px;">
+        <div class="stack-title" style="margin-bottom:20px;">Stack Allocation · Drag to Adjust</div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="slider-name" style="color:var(--senior)">Senior Debt</span>
+            <span class="slider-val" style="color:var(--senior)" id="sl-senior-val">55%</span>
+          </div>
+          <input type="range" id="sl-senior" min="0" max="80" value="55"
+            style="background: linear-gradient(to right, var(--senior) 0%, var(--senior) 55%, var(--border2) 55%, var(--border2) 100%)"
+            oninput="syncSliders('senior')">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="slider-name" style="color:var(--mezz)">Mezzanine Debt</span>
+            <span class="slider-val" style="color:var(--mezz)" id="sl-mezz-val">10%</span>
+          </div>
+          <input type="range" id="sl-mezz" min="0" max="30" value="10"
+            style="background: linear-gradient(to right, var(--mezz) 0%, var(--mezz) 33%, var(--border2) 33%, var(--border2) 100%)"
+            oninput="syncSliders('mezz')">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="slider-name" style="color:var(--pref-equity)">Preferred Equity</span>
+            <span class="slider-val" style="color:var(--pref-equity)" id="sl-pref-val">10%</span>
+          </div>
+          <input type="range" id="sl-pref" min="0" max="25" value="10"
+            style="background: linear-gradient(to right, var(--pref-equity) 0%, var(--pref-equity) 40%, var(--border2) 40%, var(--border2) 100%)"
+            oninput="syncSliders('pref')">
+        </div>
+
+        <div style="padding:12px 0; border-top:1px solid var(--border); margin-top:4px; display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--text3); letter-spacing:0.1em;">COMMON EQUITY (REMAINDER)</span>
+          <span style="font-family:'IBM Plex Mono',monospace; font-size:14px; font-weight:500; color:var(--equity);" id="sl-equity-val">25%</span>
+        </div>
+      </div>
+
+      <!-- OUTPUT BARS -->
+      <div class="output-section" id="builder-output">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+          <div class="output-title" style="margin-bottom:0;">Live Structure Output</div>
+          <button onclick="copyDealSummary()" id="copy-btn" style="background:transparent; border:1px solid var(--border2); color:var(--text3); font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:0.1em; text-transform:uppercase; padding:6px 12px; cursor:pointer; transition:all 0.15s;" onmouseover="this.style.borderColor='var(--gold)';this.style.color='var(--gold)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--text3)'">⎘ Copy Summary</button>
+        </div>
+        <div id="output-bars"></div>
+        <div class="output-metrics" id="output-metrics"></div>
+        <div class="warnings-box" id="output-warnings"></div>
+      </div>
+    </div>
+
+    <!-- TAB: WATERFALL -->
+    <div class="tab-content" id="tab-waterfall">
+
+      <!-- ACTION BAR -->
+      <div style="background:var(--surface2); border:1px solid var(--border); border-left:4px solid var(--gold); padding:14px 20px; margin-bottom:24px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="background:var(--gold); color:#000; font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:700; padding:4px 10px; letter-spacing:0.1em;">TAB 03</div>
+          <div>
+            <div style="font-family:'IBM Plex Sans',sans-serif; font-size:13px; font-weight:600; color:var(--text); margin-bottom:2px;">Return Waterfall · See exactly what every party receives at exit, in the right order</div>
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--text3);">Enter your exit proceeds and loan balances → watch money flow through the stack → check your LP equity multiple and GP promote</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-shrink:0; flex-wrap:wrap;">
+          <button onclick="importFromBuilder()" style="background:var(--gold); border:none; color:#000; font-family:'IBM Plex Mono',monospace; font-size:9px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; padding:8px 14px; cursor:pointer; white-space:nowrap; transition:all 0.15s;" onmouseover="this.style.background='var(--gold2)'" onmouseout="this.style.background='var(--gold)'">⬇ Import from Deal Builder</button>
+          <button onclick="switchTab('glossary')" style="background:transparent; border:1px solid var(--gold); color:var(--gold); font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:0.12em; text-transform:uppercase; padding:8px 14px; cursor:pointer; white-space:nowrap; transition:all 0.15s;" onmouseover="this.style.background='rgba(201,168,76,0.1)'" onmouseout="this.style.background='transparent'">Next: Deep Glossary →</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:24px;">
+        <div class="builder-title">Return Waterfall Simulator</div>
+        <div class="builder-sub">How returns flow from exit proceeds through the stack, layer by layer. This is what investors argue about in term sheets.</div>
+      </div>
+
+      <div class="builder-grid">
+        <div class="input-group">
+          <div class="input-label">Exit Proceeds ($)</div>
+          <input type="number" class="input-field" id="wf-exit" value="14000000" oninput="updateWaterfall()">
+        </div>
+        <div class="input-group">
+          <div class="input-label">Equity Multiple Target</div>
+          <input type="number" class="input-field" id="wf-em" value="1.8" step="0.1" oninput="updateWaterfall()">
+        </div>
+        <div class="input-group">
+          <div class="input-label">Senior Debt Balance ($)</div>
+          <input type="number" class="input-field" id="wf-senior" value="5500000" oninput="updateWaterfall()">
+        </div>
+        <div class="input-group">
+          <div class="input-label">Mezz Balance ($)</div>
+          <input type="number" class="input-field" id="wf-mezz" value="1000000" oninput="updateWaterfall()">
+        </div>
+        <div class="input-group">
+          <div class="input-label">Pref Equity Balance ($)</div>
+          <input type="number" class="input-field" id="wf-pref" value="1000000" oninput="updateWaterfall()">
+        </div>
+        <div class="input-group">
+          <div class="input-label">Pref Rate (% annual)</div>
+          <input type="number" class="input-field" id="wf-pref-rate" value="10" oninput="updateWaterfall()">
+        </div>
+        <div class="input-group">
+          <div class="input-label">Hold Period (Years)</div>
+          <input type="number" class="input-field" id="wf-hold" value="5" oninput="updateWaterfall()">
+        </div>
+        <div class="input-group">
+          <div class="input-label">Promote Hurdle IRR (%)</div>
+          <input type="number" class="input-field" id="wf-hurdle" value="8" oninput="updateWaterfall()">
+        </div>
+      </div>
+
+      <div style="background:var(--surface); border:1px solid var(--border); padding:24px; margin-top:8px;">
+        <div class="stack-title" style="margin-bottom:20px;">Waterfall Distribution · Exit</div>
+        <div id="waterfall-visual"></div>
+        <div id="waterfall-summary" style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border);"></div>
+      </div>
+
+      <div style="margin-top:24px; background:var(--surface); border:1px solid var(--border); padding:24px;">
+        <div class="stack-title" style="margin-bottom:16px;">How the Waterfall Works · Structure Explanation</div>
+        <div id="waterfall-explanation" style="font-size:13px; color:var(--text2); line-height:1.75;"></div>
+      </div>
+    </div>
+
+    <!-- TAB: HOW TO USE -->
+    <div class="tab-content" id="tab-howto">
+
+      <div class="guide-hero">
+        <div class="guide-hero-label">Member Resource · Capital Unlocked</div>
+        <div class="guide-hero-title">How to Use This Tool</div>
+        <div class="guide-hero-sub">Four tabs. One file. Everything you need to understand how institutional capital is actually structured, build your own deal stack, simulate returns at exit, and talk to investors like you've been doing this for years. Read this once. After that you won't need it.</div>
+      </div>
+
+      <!-- 4-card overview -->
+      <div class="guide-grid">
+        <div class="guide-card">
+          <div class="guide-card-num">01</div>
+          <div class="guide-card-title">Explore Stack</div>
+          <div class="guide-card-body">Pick any of the 7 asset classes from the left sidebar. The full institutional capital stack loads instantly, with real return ranges, risk levels, and practitioner context. Click any layer to drill into the detail. Use this before investor calls to lock in your vocabulary and understand how your specific deal type is financed.</div>
+        </div>
+        <div class="guide-card">
+          <div class="guide-card-num">02</div>
+          <div class="guide-card-title">Deal Builder</div>
+          <div class="guide-card-body">Enter your actual deal numbers. Drag sliders to allocate senior debt, mezz, and preferred equity. Common equity fills the remainder automatically. Live warnings fire if your structure is outside market norms, undercapitalized, or has intercreditor issues. Fix problems here, not on a call with a lender.</div>
+        </div>
+        <div class="guide-card">
+          <div class="guide-card-num">03</div>
+          <div class="guide-card-title">Return Waterfall</div>
+          <div class="guide-card-body">Input your exit scenario and watch the money flow through the stack, layer by layer, in the exact sequence institutional deals run. See the LP equity multiple. See what the GP promote earns. See what happens when exit proceeds are thin. This is what investors are calculating in their head while you're pitching.</div>
+        </div>
+        <div class="guide-card">
+          <div class="guide-card-num">04</div>
+          <div class="guide-card-title">Deep Glossary</div>
+          <div class="guide-card-body">18 terms, explained the way a practitioner explains them, not the way Wikipedia does. Each definition covers what the term means, how enforcement works, where it shows up in term sheets, and what it means for you as the sponsor. Read the whole thing at least once before your first LP conversation.</div>
+        </div>
+      </div>
+
+      <!-- COLLAPSIBLE SECTIONS -->
+
+      <!-- SECTION 1: Opening the tool -->
+      <div class="guide-section open" id="gs-open">
+        <div class="guide-section-header" onclick="toggleGuideSection('gs-open')">
+          <div class="guide-section-title">Opening & Sharing the Tool</div>
+          <div class="guide-chevron">▼</div>
+        </div>
+        <div class="guide-section-body">
+          <div class="guide-step">
+            <div class="guide-step-num">1</div>
+            <div class="guide-step-text"><strong>Direct browser:</strong> Download the HTML file and double-click it, or drag it into Chrome, Safari, Edge, or Firefox. It opens instantly. No installation. No internet required after it loads (fonts need internet on first open).</div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-step-num">2</div>
+            <div class="guide-step-text"><strong>Embed in GoHighLevel or course platform:</strong> Upload to GitHub Pages or any static file host, then embed with an iframe tag. Paste this into any custom HTML block:</div>
+          </div>
+          <div class="guide-embed-box">&lt;iframe src="YOUR_HOSTED_URL" width="100%" height="900px" frameborder="0" style="border:none;"&gt;&lt;/iframe&gt;</div>
+          <div class="guide-step">
+            <div class="guide-step-num">3</div>
+            <div class="guide-step-text"><strong>Share with students:</strong> Send the raw HTML file directly. They open it locally. No login, no account, no tracking. It works offline.</div>
+          </div>
+          <div class="guide-tip"><strong>Pro tip:</strong> If you host it on GitHub Pages, any update you push to the file updates automatically for every student who has it embedded. You never have to resend anything.</div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: Explore Stack -->
+      <div class="guide-section" id="gs-explore">
+        <div class="guide-section-header" onclick="toggleGuideSection('gs-explore')">
+          <div class="guide-section-title">Tab 1: Explore Stack <span class="tab-badge">Reference</span></div>
+          <div class="guide-chevron">▼</div>
+        </div>
+        <div class="guide-section-body">
+          <div class="guide-step">
+            <div class="guide-step-num">1</div>
+            <div class="guide-step-text"><strong>Pick your asset class</strong> from the left sidebar. The full capital stack for that asset class loads immediately.</div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-step-num">2</div>
+            <div class="guide-step-text"><strong>Read the stack top to bottom.</strong> Common equity sits at the top, highest risk, last paid. Senior debt is at the bottom, lowest risk, first paid. The bar height is proportional to each layer's percentage of total capitalization.</div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-step-num">3</div>
+            <div class="guide-step-text"><strong>Click any layer</strong> to open its detail panel below the visual. You'll see: risk level, typical return range, position in the waterfall, and enforcement mechanism. This is the stuff that matters in negotiations.</div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-step-num">4</div>
+            <div class="guide-step-text"><strong>Read the right panel.</strong> The overview card explains how this specific stack functions in practice. The Pro Tip card at the bottom is a practitioner-level insight you won't find in any textbook. Read it.</div>
+          </div>
+
+          <table class="guide-table">
+            <tr><th>Asset Class</th><th>Senior LTV Range</th><th>Key Thing to Know</th></tr>
+            <tr><td>Multifamily</td><td>60–70%</td><td>Agency debt available; non-recourse; best institutional terms of any asset class</td></tr>
+            <tr><td>Commercial / Office</td><td>50–65%</td><td>Life company pricing beats banks for 10yr holds; market still cautious post-COVID</td></tr>
+            <tr><td>Ground-Up Construction</td><td>60–70% LTC</td><td>Recourse until Certificate of Occupancy; cost overrun contingency is what equity diligences hardest</td></tr>
+            <tr><td>Bridge / Value-Add</td><td>65–80%</td><td>True all-in cost is 150–300bps above stated rate; model the full cost</td></tr>
+            <tr><td>Industrial</td><td>60–70%</td><td>Strongest institutional appetite right now; cold storage commands premium cap rates</td></tr>
+            <tr><td>Hospitality</td><td>50–65%</td><td>Flag affiliation drives underwriting; independent hotels underwrite 30–50% worse</td></tr>
+            <tr><td>Business Acquisition</td><td>3–6x EBITDA</td><td>SBA 7(a) is cheapest leverage under $5M; seller note reduces equity check significantly</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- SECTION 3: Deal Builder -->
+      <div class="guide-section" id="gs-builder">
+        <div class="guide-section-header" onclick="toggleGuideSection('gs-builder')">
+          <div class="guide-section-title">Tab 2: Deal Builder <span class="tab-badge">Structure</span></div>
+          <div class="guide-chevron">▼</div>
+        </div>
+        <div class="guide-section-body">
+          <div class="guide-step">
+            <div class="guide-step-num">1</div>
+            <div class="guide-step-text"><strong>Enter your deal parameters:</strong> Total capitalization (full project cost or purchase price including closing costs), asset type, target IRR, and hold period. Asset type is the most important input because it calibrates all the warning thresholds.</div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-step-num">2</div>
+            <div class="guide-step-text"><strong>Drag the sliders</strong> to allocate your stack. Senior debt, mezzanine, and preferred equity each have their own slider. Common equity fills the remainder automatically and updates in real time as you move things around.</div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-step-num">3</div>
+            <div class="guide-step-text"><strong>Read the output bars.</strong> Each layer shows as a horizontal bar with three data points: percentage of total cap, dollar amount, and visual proportion. This is your deal on one screen.</div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-step-num">4</div>
+            <div class="guide-step-text"><strong>Check the four metrics:</strong> Total leverage (senior + mezz as % of cap), equity cushion, WACOC (weighted average cost of capital across all debt and pref layers), and total capitalization confirmed.</div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-step-num">5</div>
+            <div class="guide-step-text"><strong>Read the warning flags.</strong> Green means institutionally bankable. Orange means aggressive but fixable, expect lender pushback. Red means fix it before you talk to anyone. These are calibrated per asset type, not generic.</div>
+          </div>
+
+          <div class="guide-tip"><strong>How to use WACOC:</strong> The weighted average cost of capital tells you what your debt and preferred equity layers are collectively costing you per year. If your projected cash-on-cash return is below your WACOC, you have negative leverage. That's a structural problem, not an asset problem.</div>
+          <div class="guide-warn"><strong>What the builder doesn't do:</strong> This is a structural tool, not a financial model. It doesn't run full IRR projections, depreciation schedules, or cash flow waterfalls. Use it to stress-test your capital structure before you build your full model.</div>
+        </div>
+      </div>
+
+      <!-- SECTION 4: Waterfall -->
+      <div class="guide-section" id="gs-waterfall">
+        <div class="guide-section-header" onclick="toggleGuideSection('gs-waterfall')">
+          <div class="guide-section-title">Tab 3: Return Waterfall <span class="tab-badge">Exit</span></div>
+          <div class="guide-chevron">▼</div>
+        </div>
+        <div class="guide-section-body">
+          <div class="guide-step">
+            <div class="guide-step-num">1</div>
+            <div class="guide-step-text"><strong>Enter your exit scenario:</strong> gross sale proceeds or refinance proceeds, outstanding balances on senior debt and mezz at the time of exit (the payoff, not the original loan), preferred equity balance and rate, hold period, and your LP hurdle IRR.</div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-step-num">2</div>
+            <div class="guide-step-text"><strong>Watch the waterfall run.</strong> The tool sequences distributions in institutional order: senior debt first, then mezz including accrued interest, then preferred equity including accrued preferred return, then return of equity capital, then LP preferred return at the hurdle, then GP promote on excess.</div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-step-num">3</div>
+            <div class="guide-step-text"><strong>Look at the bar lengths.</strong> If a bar cuts short, that layer isn't getting fully paid. That's a loss scenario. The tool shows it honestly. This is the scenario you need to stress-test before you raise money, not after.</div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-step-num">4</div>
+            <div class="guide-step-text"><strong>Check the three summary metrics:</strong> total exit proceeds, LP equity multiple (distributions divided by invested equity), and GP promote earned. An LP equity multiple below 1.0 means investors lost money.</div>
+          </div>
+
+          <div class="guide-tip"><strong>Teaching moment:</strong> Run the waterfall with a downside exit scenario, say 10–15% below your projected sale price. Show students exactly what their LP receives in that scenario. Sophisticated investors are running this math in their heads during your pitch. Knowing your own numbers builds trust.</div>
+
+          <p style="font-size:12px; color:var(--text3); margin-top:12px; line-height:1.6; font-family:'IBM Plex Mono',monospace;">Note: The waterfall uses a standard 80/20 promote with LP preferred return before promote. Your actual operating agreement may have different promote tiers, catch-up provisions, or compounding mechanics. Use this as directional math, not a substitute for reading your operating agreement.</p>
+        </div>
+      </div>
+
+      <!-- SECTION 5: Glossary -->
+      <div class="guide-section" id="gs-gloss">
+        <div class="guide-section-header" onclick="toggleGuideSection('gs-gloss')">
+          <div class="guide-section-title">Tab 4: Deep Glossary <span class="tab-badge">Reference</span></div>
+          <div class="guide-chevron">▼</div>
+        </div>
+        <div class="guide-section-body">
+          <p style="font-size:13px; color:var(--text2); line-height:1.7; margin-bottom:16px;">18 terms across five categories. Color-coded so you can find what you need fast.</p>
+
+          <table class="guide-table">
+            <tr><th>Color</th><th>Category</th><th>Key Terms</th></tr>
+            <tr><td style="color:var(--gold);">Gold</td><td>Equity & Structure</td><td>GP Promote, Hurdle Rate, Waterfall, Preferred Equity, Common Equity</td></tr>
+            <tr><td style="color:var(--green);">Green</td><td>Debt & Lender</td><td>Senior Debt, LTV, DSCR, Pari Passu, Cap Rate</td></tr>
+            <tr><td style="color:var(--purple);">Purple</td><td>Subordinate Debt</td><td>Mezzanine Debt, Unitranche, PIK vs Current Pay</td></tr>
+            <tr><td style="color:var(--blue);">Blue</td><td>Metrics & Legal</td><td>LTC, B-Note, Intercreditor Agreement, Seller Note</td></tr>
+            <tr><td style="color:var(--red);">Red</td><td>Liability & Risk</td><td>Recourse vs Non-Recourse, Intercreditor Enforcement</td></tr>
+          </table>
+
+          <div class="guide-tip"><strong>How to study the glossary:</strong> Don't read it all at once the first time. Read the terms for the layer you just clicked in the Explore tab. Context makes definitions stick. Come back to the others before investor calls where those instruments might come up.</div>
+        </div>
+      </div>
+
+      <!-- SECTION 6: Curriculum use -->
+      <div class="guide-section" id="gs-curriculum">
+        <div class="guide-section-header" onclick="toggleGuideSection('gs-curriculum')">
+          <div class="guide-section-title">Using This in the Capital Unlocked Program</div>
+          <div class="guide-chevron">▼</div>
+        </div>
+        <div class="guide-section-body">
+          <p style="font-size:13px; color:var(--text2); line-height:1.7; margin-bottom:16px;">Here's where each tab fits into your coursework:</p>
+
+          <div class="curriculum-row">
+            <div class="curriculum-week">WEEK 1</div>
+            <div class="curriculum-content"><strong>Explore Stack → your asset class</strong> Open the tool and walk your asset class stack from bottom to top. Click every layer. Read the detail panel. By the end of Week 1 you should be able to describe every layer in your stack without referencing the tool.</div>
+          </div>
+          <div class="curriculum-row">
+            <div class="curriculum-week">WEEK 2</div>
+            <div class="curriculum-content"><strong>Deal Builder → your active deal</strong> Input your actual deal or your target deal profile. Drag the sliders until your structure matches what you've been offered or what you're pitching. If warnings fire, those are your gaps. Fix them before Week 3.</div>
+          </div>
+          <div class="curriculum-row">
+            <div class="curriculum-week">WEEK 4</div>
+            <div class="curriculum-content"><strong>Waterfall Simulator → stress-test before investor calls</strong> Before you go into live investor conversations, run your base case exit and a 15% downside exit through the waterfall. Know what your LP receives in both scenarios. Investors respect sponsors who have already run the bad scenario.</div>
+          </div>
+          <div class="curriculum-row">
+            <div class="curriculum-week">WEEK 5</div>
+            <div class="curriculum-content"><strong>Full tool → data room prep</strong> Use Explore Stack and Glossary together while building your data room. Your offering memorandum should use the same terminology and ranges shown here. Consistency between your deck and institutional benchmarks signals credibility.</div>
+          </div>
+          <div class="curriculum-row">
+            <div class="curriculum-week">ONGOING</div>
+            <div class="curriculum-content"><strong>Glossary → before every investor call</strong> Spend 5 minutes in the glossary before any call where a new capital layer or instrument might come up. This is your pre-call warm-up, not a one-time read.</div>
+          </div>
+
+          <div class="guide-tip" style="margin-top:16px;"><strong>Live on calls or webinars:</strong> Open the tool on screen share. Pull up the asset class your student or prospect is working with. Walk the stack top to bottom. Click each layer to show the detail panel. The visual makes abstract concepts concrete in under 5 minutes. You can run the Deal Builder live, input their deal numbers in real time, and let warnings drive the conversation.</div>
+        </div>
+      </div>
+
+      <!-- SECTION 7: What it doesn't do -->
+      <div class="guide-section" id="gs-limits">
+        <div class="guide-section-header" onclick="toggleGuideSection('gs-limits')">
+          <div class="guide-section-title">Limitations · What This Tool Does Not Do</div>
+          <div class="guide-chevron">▼</div>
+        </div>
+        <div class="guide-section-body">
+          <div class="guide-warn"><strong>Not a financial model.</strong> The Deal Builder uses percentage allocations and rough cost-of-capital inputs. It does not run full IRR projections with operating cash flows, depreciation, debt amortization schedules, or tax effects. Use it for structure validation, then build your full model separately.</div>
+          <div class="guide-warn"><strong>Not legal or securities advice.</strong> Return ranges shown are institutional benchmarks. Your actual deal terms depend on your specific asset, market, track record, and lender. These numbers are directional, not guaranteed.</div>
+          <div class="guide-warn"><strong>Waterfall is illustrative.</strong> The simulator runs a standard 80/20 promote structure with a single LP preferred return hurdle. Real operating agreements often have tiered promotes, catch-up provisions, compounding mechanics, and preferred return carryforward rules that change the math significantly. Read your operating agreement.</div>
+          <p style="font-size:12px; color:var(--text2); margin-top:16px; line-height:1.7;">The tool is right about institutional ranges, stack logic, and waterfall sequence. It's intentionally simplified on the math side so the structural concepts are clear. That's a feature, not a bug.</p>
+        </div>
+      </div>
+
+    </div><!-- end tab-howto -->
+
+    <!-- TAB: GLOSSARY -->
+    <div class="tab-content" id="tab-glossary">
+
+      <!-- ACTION BAR -->
+      <div style="background:var(--surface2); border:1px solid var(--border); border-left:4px solid var(--gold); padding:14px 20px; margin-bottom:24px; display:flex; align-items:center; justify-content:space-between; gap:16px;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="background:var(--gold); color:#000; font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:700; padding:4px 10px; letter-spacing:0.1em;">TAB 04</div>
+          <div>
+            <div style="font-family:'IBM Plex Sans',sans-serif; font-size:13px; font-weight:600; color:var(--text); margin-bottom:2px;">Deep Glossary · Every term explained like a practitioner, not a textbook</div>
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--text3);">Don't read all at once — look up the terms for the layer you just explored, or run through it before an investor call</div>
+          </div>
+        </div>
+        <button onclick="switchTab('explore')" style="background:transparent; border:1px solid var(--gold); color:var(--gold); font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:0.12em; text-transform:uppercase; padding:8px 14px; cursor:pointer; white-space:nowrap; transition:all 0.15s;" onmouseover="this.style.background='rgba(201,168,76,0.1)'" onmouseout="this.style.background='transparent'">↩ Back to Explore Stack</button>
+      </div>
+
+      <div style="margin-bottom:24px;">
+        <div class="builder-title">Deep Glossary</div>
+        <div class="builder-sub">Every term in the capital stack. Not the Wikipedia definition. The real one, with what it means in practice.</div>
+      </div>
+      <div class="glossary-grid" id="glossary-grid"></div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+
+const ASSETS = {
+  multifamily: {
+    name: "Multifamily",
+    sub: "Stabilized · 100+ Units · Institutional Grade",
+    stack: [
+      { id:"equity", name:"Common Equity", sub:"GP + LP Equity", pct:20, color:"var(--equity)", icon:"◆", risk:"Highest", return:"15–25% IRR", position:"Last paid, first loss" },
+      { id:"pref", name:"Preferred Equity", sub:"Institutional LP Preferred", pct:10, color:"var(--pref-equity)", icon:"▲", risk:"High", return:"10–14% preferred", position:"Above common, below debt" },
+      { id:"mezz", name:"Mezzanine Debt", sub:"Subordinate Financing", pct:10, color:"var(--mezz)", icon:"■", risk:"Moderate-High", return:"10–15% fixed/variable", position:"Junior to senior, senior to equity" },
+      { id:"senior", name:"Senior Debt", sub:"Agency / Bank Loan", pct:60, color:"var(--senior)", icon:"●", risk:"Lowest", return:"5.5–7.5% interest", position:"First lien, first paid" }
+    ],
+    stats: [
+      { val:"65–75%", label:"Typical LTV" },
+      { val:"1.20–1.35x", label:"Min DSCR" },
+      { val:"5–10yr", label:"Loan Term" }
+    ],
+    overview: `Multifamily has the most mature institutional capital market of any asset class. Agency lenders (Fannie, Freddie) dominate senior debt for stabilized assets. That means lower spreads, higher LTVs, and non-recourse terms most other asset classes can't touch. The stack for a stabilized 100+ unit deal typically runs 60–70% senior, with mezzanine and preferred equity filling the gap between senior proceeds and equity. Common equity sits at the top of the risk pyramid and captures upside through cash flow and appreciation. When you're raising for multifamily, the question isn't whether the capital exists, it's whether your basis and operating assumptions are tight enough to earn the cheapest capital.`
+  },
+  commercial: {
+    name: "Commercial / Office",
+    sub: "Class A/B · Core and Core-Plus",
+    stack: [
+      { id:"equity", name:"Common Equity", sub:"Sponsor + LP Equity", pct:25, color:"var(--equity)", icon:"◆", risk:"Highest", return:"12–20% IRR", position:"Last paid, first loss" },
+      { id:"pref", name:"Preferred Equity", sub:"Gap Financing", pct:10, color:"var(--pref-equity)", icon:"▲", risk:"High", return:"10–14%", position:"Above common, below debt" },
+      { id:"mezz", name:"Mezzanine Debt", sub:"Stretch Financing", pct:15, color:"var(--mezz)", icon:"■", risk:"Moderate-High", return:"12–16%", position:"Junior to senior" },
+      { id:"senior", name:"Senior Debt", sub:"CMBS / Bank / Life Co.", pct:50, color:"var(--senior)", icon:"●", risk:"Low", return:"6–8% fixed", position:"First lien" }
+    ],
+    stats: [
+      { val:"55–65%", label:"Typical LTV" },
+      { val:"1.25–1.40x", label:"Min DSCR" },
+      { val:"7–10yr", label:"Loan Term" }
+    ],
+    overview: `Commercial office is harder right now. Lenders are conservative, vacancy is real in many markets, and the work-from-home hangover hasn't fully cleared. That said, high-quality suburban office and medical office still trades. Life companies and certain CMBS shops are active for Class A assets with strong tenancy. The stack runs leaner, 50–60% LTV for senior, with gap financing through mezz or preferred if needed. Equity checks are bigger relative to the stack, which means the cost of capital on commercial is structurally higher than multifamily right now.`
+  },
+  construction: {
+    name: "Ground-Up Construction",
+    sub: "Greenfield Development · Pre-Stabilization",
+    stack: [
+      { id:"equity", name:"Common Equity", sub:"Sponsor Promote + Risk Capital", pct:20, color:"var(--equity)", icon:"◆", risk:"Extreme", return:"20–35% IRR", position:"Last paid, first loss" },
+      { id:"pref", name:"Preferred Equity / JV", sub:"Institutional JV Partner", pct:15, color:"var(--pref-equity)", icon:"▲", risk:"Very High", return:"12–18%", position:"Preferred current + upside" },
+      { id:"construction", name:"Construction Loan", sub:"Senior Secured, Recourse", pct:65, color:"var(--construction)", icon:"⬟", risk:"Low (lender side)", return:"SOFR + 250–400bps", position:"First lien, recourse until CO" }
+    ],
+    stats: [
+      { val:"60–70%", label:"LTC (Cost)" },
+      { val:"Recourse", label:"Loan Type" },
+      { val:"18–36mo", label:"Construction Term" }
+    ],
+    overview: `Construction financing is a different animal. You're not underwriting stabilized cash flows, you're underwriting completion risk, lease-up risk, and cost overruns. Senior lenders here charge a spread premium and typically require recourse from the sponsor until Certificate of Occupancy. Loan-to-cost, not LTV, is the primary metric. 60–70% LTC is typical. The equity stack for development often includes institutional joint venture partners, sometimes structured as preferred equity with an upside participation, effectively a quasi-debt/equity hybrid. IRR targets on equity run 20–35% because the risk profile warrants it. If you can't articulate why your construction costs are defensible, you won't close institutional JV capital.`
+  },
+  bridge: {
+    name: "Bridge / Value-Add",
+    sub: "Transitional Assets · Repositioning Plays",
+    stack: [
+      { id:"equity", name:"Common Equity", sub:"Sponsor + LP Syndication", pct:20, color:"var(--equity)", icon:"◆", risk:"High", return:"16–25% IRR", position:"First loss, last paid" },
+      { id:"pref", name:"Preferred Equity", sub:"Private Lender / Family Office", pct:15, color:"var(--pref-equity)", icon:"▲", risk:"Moderate-High", return:"11–15%", position:"Senior to common" },
+      { id:"sub", name:"Subordinate / B-Note", sub:"Mezzanine Bridge Layer", pct:10, color:"var(--sub-debt)", icon:"▼", risk:"Moderate", return:"10–13% PIK or current", position:"Junior lien" },
+      { id:"senior", name:"Bridge Loan", sub:"Non-Agency / Debt Fund", pct:55, color:"var(--senior)", icon:"●", risk:"Low-Moderate", return:"SOFR + 300–550bps", position:"First lien, usually recourse" }
+    ],
+    stats: [
+      { val:"65–80%", label:"LTV (as-is)" },
+      { val:"12–36mo", label:"Bridge Term" },
+      { val:"Interest Only", label:"Loan Structure" }
+    ],
+    overview: `Bridge and value-add deals are where most mid-market operators live. You're buying distressed or underperforming assets, executing a business plan, and refinancing out or selling in 2–3 years. The financing stack reflects that: short-term bridge debt, interest-only, typically from debt funds or non-agency lenders who price in the transitional risk. Debt funds will go to 70–80% LTV on strong assets with strong sponsors, but the rate reflects it. Preferred equity is very active in this space, often brought in by the sponsor to fill the gap between what the senior lender will provide and what the deal needs. This is also where most private lender conversations happen. The timeline pressure is real: you need to execute the value-add plan before the bridge loan matures.`
+  },
+  industrial: {
+    name: "Industrial / Warehouse",
+    sub: "Logistics · Last-Mile · Cold Storage",
+    stack: [
+      { id:"equity", name:"Common Equity", sub:"Sponsor + Institutional LP", pct:25, color:"var(--equity)", icon:"◆", risk:"Moderate-High", return:"12–18% IRR", position:"Last paid, first loss" },
+      { id:"pref", name:"Preferred Equity", sub:"Value-Add Gap Financing", pct:10, color:"var(--pref-equity)", icon:"▲", risk:"Moderate", return:"9–12%", position:"Senior to common" },
+      { id:"senior", name:"Senior Debt", sub:"Bank / CMBS / Life Co.", pct:65, color:"var(--senior)", icon:"●", risk:"Low", return:"5.5–7.5%", position:"First lien" }
+    ],
+    stats: [
+      { val:"60–70%", label:"Typical LTV" },
+      { val:"1.20–1.35x", label:"Min DSCR" },
+      { val:"5–10yr", label:"Loan Term" }
+    ],
+    overview: `Industrial is arguably the most favored institutional asset class post-2020. Cap rates compressed dramatically, lender appetite is strong, and the demand story from e-commerce and supply chain reshoring is durable. Stacks for stabilized industrial run similar to multifamily, 60–70% senior with a relatively thin capital gap. Where it gets interesting is last-mile urban infill industrial, which can be development-heavy and require a construction layer, or cold storage, which has higher barriers to entry and stronger cash flows but fewer comparables for lenders to underwrite against.`
+  },
+  hotel: {
+    name: "Hospitality / Hotel",
+    sub: "Select-Service · Full-Service · Resort",
+    stack: [
+      { id:"equity", name:"Common Equity", sub:"Operator / Sponsor Equity", pct:30, color:"var(--equity)", icon:"◆", risk:"Very High", return:"18–30% IRR", position:"First loss" },
+      { id:"pref", name:"Preferred Equity / Mezz", sub:"Gap + Stretch Financing", pct:15, color:"var(--pref-equity)", icon:"▲", risk:"High", return:"13–18%", position:"Senior to common" },
+      { id:"senior", name:"Senior Debt", sub:"CMBS / SBA / Specialty Lender", pct:55, color:"var(--senior)", icon:"●", risk:"Moderate (vs RE)", return:"7–10%", position:"First lien" }
+    ],
+    stats: [
+      { val:"50–65%", label:"Typical LTV" },
+      { val:"1.30–1.50x", label:"Min DSCR" },
+      { val:"5–7yr", label:"Loan Term" }
+    ],
+    overview: `Hotel financing is genuinely hard, and the capital stack reflects that risk. Revenue is daily, not monthly or annual. Demand is cyclical and brand-sensitive. Most conventional lenders stayed away from hospitality through COVID and many haven't come fully back. Institutional senior debt for hotels is primarily CMBS and specialty lenders. Equity checks are large relative to the stack, and preferred equity or mezz is often the mechanism sponsors use to lever up without going to a second lender. If you're raising for hospitality, your operating projections need to be conservative and your brand affiliation matters. Flag deals with flag brand protection almost always underwrite better.`
+  },
+  business: {
+    name: "Business Acquisition",
+    sub: "Lower-Middle Market · $1M–$20M EBITDA",
+    stack: [
+      { id:"equity", name:"Equity Rollover + New Equity", sub:"Sponsor + Seller Rollover", pct:25, color:"var(--equity)", icon:"◆", risk:"High", return:"20–35% IRR", position:"Last paid, upside" },
+      { id:"pref", name:"Seller Note / Earnout", sub:"Deferred Consideration", pct:10, color:"var(--pref-equity)", icon:"▲", risk:"Moderate", return:"5–8% fixed", position:"Junior to institutional debt" },
+      { id:"mezz", name:"Unitranche / Mezz Debt", sub:"Direct Lending / BDC", pct:25, color:"var(--mezz)", icon:"■", risk:"Moderate-High", return:"12–18% all-in", position:"Subordinate or blended" },
+      { id:"senior", name:"Senior Secured / SBA 7(a)", sub:"Bank / Credit Fund", pct:40, color:"var(--senior)", icon:"●", risk:"Low-Moderate", return:"Prime + 200–350bps", position:"First lien on assets + DSCR" }
+    ],
+    stats: [
+      { val:"3–6x EBITDA", label:"Typical Leverage" },
+      { val:"1.15–1.30x", label:"Min DSCR" },
+      { val:"Personal Guar.", label:"Usually Required" }
+    ],
+    overview: `Business acquisition financing operates on different logic than real estate. The collateral isn't a building, it's cash flow and enterprise value. Senior lenders underwrite EBITDA multiples, coverage ratios, and management continuity. SBA 7(a) is often the cheapest leverage available for deals under $5M enterprise value, 90% LTC with 10-year amortization and government guarantee. Unitranche debt, which blends a senior and mezz structure into one instrument, is common in the lower-middle market because it simplifies the closing process. Seller notes are almost universal: sellers defer some consideration, which keeps the purchase price fundable and signals seller confidence. The equity stack here usually involves seller rollover (the seller keeps skin in the game post-close) plus sponsor equity.`
+  }
+};
+
+const GLOSSARY_TERMS = [
+  { term: "Senior Debt", badge: "DEBT · FIRST LIEN", color: "green", def: "The first mortgage on the asset. First to be paid from operating income and sale proceeds. Lowest risk, lowest return. Non-recourse on stabilized real estate if you're using agency debt. Recourse in construction and most bridge deals until the asset stabilizes." },
+  { term: "Mezzanine Debt", badge: "DEBT · SUBORDINATE", color: "purple", def: "Debt that sits between senior debt and equity. Secured by a pledge of the ownership interests in the borrowing entity, not a lien on the real property directly. This is a critical distinction: mezz lenders foreclose on the equity, not the asset. Higher rate than senior, lower than preferred equity because it's still debt." },
+  { term: "Preferred Equity", badge: "EQUITY · HYBRID", color: "gold", def: "Not technically debt, but structured to behave like it. The preferred equity investor receives a fixed return (often 8–14%) before common equity sees any distributions. In a liquidation, preferred equity is senior to common but junior to all debt. The enforcement mechanism is inside the operating agreement, not foreclosure law, which matters in a default scenario." },
+  { term: "Common Equity", badge: "EQUITY · LAST OUT", color: "gold", def: "The residual claim. After all debt is paid and preferred equity receives its return, common equity captures the upside. This is where the GP promote and LP profit participation lives. Highest risk, highest potential return. First loss position means you lose your equity before any lender takes a hit." },
+  { term: "LTV (Loan-to-Value)", badge: "METRIC · UNDERWRITING", color: "blue", def: "The loan amount divided by the appraised or market value of the asset. A 65% LTV on a $10M building means a $6.5M loan. Lenders use this to determine how much cushion they have before their loan is underwater. Stabilized multifamily gets highest LTVs (70–80%); hospitality and construction get lower." },
+  { term: "LTC (Loan-to-Cost)", badge: "METRIC · CONSTRUCTION", color: "blue", def: "Used in development: the loan amount divided by total project cost (hard costs + soft costs + land). Different from LTV because the asset doesn't exist yet. A lender offering 70% LTC on a $15M construction project is providing $10.5M. The remaining $4.5M must come from equity." },
+  { term: "DSCR (Debt Service Coverage Ratio)", badge: "METRIC · CASHFLOW", color: "blue", def: "Net Operating Income divided by annual debt service (principal + interest). A 1.25x DSCR on a $1M debt service means the property generates $1.25M NOI. Lenders require a coverage cushion to absorb vacancy or expense increases. If DSCR drops below covenant, the loan may technically be in default even if you're making payments." },
+  { term: "Current Pay vs PIK", badge: "STRUCTURE · DEBT", color: "purple", def: "Current pay means interest is paid in cash each period. PIK (Payment-in-Kind) means interest accrues and compounds, paid at maturity or exit. Mezz and preferred equity often offer PIK structures for borrowers who need to preserve cash during construction or stabilization. PIK is more expensive in total but improves near-term cash flow." },
+  { term: "Recourse vs Non-Recourse", badge: "STRUCTURE · LIABILITY", color: "red", def: "Non-recourse means if the deal goes sideways, the lender can only seize the asset, not come after your personal assets. Agency multifamily debt is typically non-recourse with carve-outs for fraud and waste. Construction loans, bridge loans, and most business acquisition debt are recourse, meaning personal guarantee is required. This changes the risk calculus completely." },
+  { term: "GP Promote / Carried Interest", badge: "EQUITY · STRUCTURE", color: "gold", def: "The GP (sponsor/operator) earns a disproportionate share of profits above a hurdle return. Classic structure: LP gets preferred return of 8%, then profits split 80/20 (LPs get 80%, GP gets 20% promote). The promote is compensation for deal execution, not just capital. Institutional LPs will negotiate promote heavily based on track record." },
+  { term: "Hurdle Rate", badge: "EQUITY · WATERFALL", color: "gold", def: "The minimum return LPs must receive before the GP participates in the promote. Most institutional deals use an 8% preferred return as the first hurdle. Some sophisticated structures use IRR-based hurdles with tiered promotes (e.g., 20% promote until 15% IRR, then 30% above that)." },
+  { term: "Waterfall", badge: "STRUCTURE · RETURNS", color: "blue", def: "The order in which proceeds flow to investors at exit or refinance. Standard waterfall: return of capital first, then preferred return, then split of profits per the promote structure. Negotiating the waterfall is where deals get complicated. Understanding exactly how cash flows at exit before you sign the operating agreement is non-negotiable." },
+  { term: "B-Note / Subordinate Loan", badge: "DEBT · SECURITIZATION", color: "blue", def: "A split of the senior loan into A and B tranches. A-note holders have first claim on cash flows and sale proceeds; B-note holders have a subordinate claim within the same mortgage. B-notes are more expensive than A-notes and riskier, but still secured by the property unlike mezz debt. Common in CMBS and large institutional deals." },
+  { term: "Pari Passu", badge: "STRUCTURE · LEGAL", color: "green", def: "Latin for 'equal footing.' When two tranches are pari passu, they share losses and recoveries equally and proportionally. When they're not, the priority waterfall determines who gets what. Understanding which claims are pari passu and which are subordinate is critical in any cap table dispute or workout scenario." },
+  { term: "Unitranche Debt", badge: "DEBT · M&A", color: "purple", def: "A single facility that blends senior and mezzanine debt into one instrument with one lender and one interest rate. Commonly used in lower-middle market acquisitions. Simplifies the process, reduces transaction costs, and eliminates the intercreditor negotiation between a senior and mezz lender. The trade-off is the blended rate is higher than pure senior debt." },
+  { term: "Seller Note", badge: "M&A · FINANCING", color: "gold", def: "The seller defers a portion of the purchase price and takes back a promissory note from the buyer. The seller becomes a lender. Reduces the cash needed at close, keeps the seller aligned post-transaction, and often allows the buyer to pay a higher headline price. Standard in SBA and lower-middle market deals. The IRS mandates minimum interest rates on seller notes to prevent disguised gifts." },
+  { term: "Intercreditor Agreement", badge: "LEGAL · STRUCTURE", color: "red", def: "The agreement between senior and junior lenders that defines each party's rights in a workout or foreclosure. Who can accelerate? Who controls the enforcement process? Can the junior lender cure a senior default? These are real negotiations with real consequences when deals go bad. Many mezz deals get stuck in workout because intercreditor terms weren't tight." },
+  { term: "Cap Rate", badge: "VALUATION · RE", color: "green", def: "Net Operating Income divided by asset value (or price). A 5% cap rate on a property generating $500K NOI implies a $10M value. Cap rates move inversely with value: rising rates compress values. When lenders quote DSCR minimums, the cap rate and leverage interact to determine whether a deal can qualify." }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let currentAsset = 'multifamily';
+let selectedLayer = null;
+let currentTab = 'explore';
+
+// ============================================================
+// RENDER
+// ============================================================
+
+function setAsset(key) {
+  currentAsset = key;
+  selectedLayer = null;
+  document.querySelectorAll('.asset-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-' + key).classList.add('active');
+  renderExplore();
+}
+
+function setTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => {
+    const oc = t.getAttribute('onclick') || '';
+    if (oc.includes("'" + tab + "'")) t.classList.add('active');
+  });
+  document.getElementById('tab-' + tab).classList.add('active');
+
+  if (tab === 'explore') renderExplore();
+  if (tab === 'builder') { renderBuilder(); updateBuilder(); }
+  if (tab === 'waterfall') updateWaterfall();
+  if (tab === 'glossary') renderGlossary();
+  if (tab === 'howto') { /* static */ }
+}
+
+function renderExplore() {
+  const asset = ASSETS[currentAsset];
+  document.getElementById('asset-title').textContent = asset.name;
+  document.getElementById('asset-sub').textContent = asset.sub;
+  renderStack(asset);
+  renderOverview(asset);
+}
+
+function renderStack(asset) {
+  const sv = document.getElementById('stack-visual');
+  sv.innerHTML = '';
+
+  // Render layers top (most risky) to bottom (safest)
+  asset.stack.forEach((layer, i) => {
+    const div = document.createElement('div');
+    div.className = 'stack-layer fade-in';
+    div.style.animationDelay = (i * 0.05) + 's';
+    div.id = 'layer-' + layer.id;
+    div.onclick = () => selectLayer(layer, div);
+
+    const height = Math.max(60, layer.pct * 2.2);
+
+    div.innerHTML = `
+      <div class="layer-inner" style="background:${layer.color}; border-left:4px solid rgba(0,0,0,0.15); min-height:${height}px;">
+        <div class="layer-left">
+          <div class="layer-icon" style="color:rgba(255,255,255,0.8)">${layer.icon}</div>
+          <div>
+            <div class="layer-name">${layer.name}</div>
+            <div class="layer-sub">${layer.sub}</div>
+          </div>
+        </div>
+        <div class="layer-right">
+          <div class="layer-pct">${layer.pct}%</div>
+          <div class="layer-pct-label">of stack</div>
+        </div>
+      </div>
+    `;
+    sv.appendChild(div);
+  });
+
+  // Stats
+  const ss = document.getElementById('stack-stats');
+  ss.innerHTML = asset.stats.map(s => `
+    <div class="stat-box">
+      <div class="stat-val">${s.val}</div>
+      <div class="stat-label">${s.label}</div>
+    </div>
+  `).join('');
+}
+
+function selectLayer(layer, el) {
+  document.querySelectorAll('.stack-layer').forEach(l => l.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedLayer = layer;
+
+  const container = document.getElementById('layer-detail-container');
+  container.style.display = 'block';
+  container.className = 'fade-in';
+
+  const riskColor = layer.risk.includes('Highest') || layer.risk.includes('Extreme') ? 'red' :
+                    layer.risk.includes('Very High') || layer.risk.includes('High') ? 'orange' :
+                    layer.risk.includes('Moderate') ? 'blue' : 'green';
+
+  container.innerHTML = `
+    <div class="detail-card highlighted">
+      <div class="detail-card-label">Selected Layer</div>
+      <div class="detail-card-title" style="color:${layer.color}">${layer.name}</div>
+      <div class="detail-tags">
+        <span class="detail-tag gold">${layer.pct}% of stack</span>
+        <span class="detail-tag ${riskColor}">${layer.risk} Risk</span>
+        <span class="detail-tag green">${layer.return}</span>
+      </div>
+      <table class="metrics-table">
+        <tr><td>Position in stack</td><td>${layer.position}</td></tr>
+        <tr><td>Typical return</td><td class="gold">${layer.return}</td></tr>
+        <tr><td>Risk level</td><td class="${riskColor}">${layer.risk}</td></tr>
+        <tr><td>% of capitalization</td><td>${layer.pct}%</td></tr>
+      </table>
+    </div>
+  `;
+}
+
+function renderOverview(asset) {
+  // Update context panel label
+  const labelEl = document.getElementById('context-panel-label');
+  if (labelEl) labelEl.textContent = 'Context · ' + asset.name;
+  const op = document.getElementById('overview-panel');
+  op.innerHTML = `
+    <div class="detail-card fade-in">
+      <div class="detail-card-label">How This Stack Works</div>
+      <div class="detail-desc">${asset.overview}</div>
+    </div>
+    <div class="detail-card fade-in" style="animation-delay:0.1s">
+      <div class="detail-card-label">Layer Summary</div>
+      <table class="metrics-table">
+        ${asset.stack.map(l => `
+          <tr>
+            <td style="color:${l.color}">${l.name}</td>
+            <td class="gold">${l.pct}% · ${l.return}</td>
+          </tr>
+        `).join('')}
+      </table>
+    </div>
+    <div class="detail-card fade-in" style="animation-delay:0.2s">
+      <div class="detail-card-label">Key Metrics</div>
+      <table class="metrics-table">
+        ${asset.stats.map(s => `
+          <tr><td>${s.label}</td><td class="green">${s.val}</td></tr>
+        `).join('')}
+      </table>
+    </div>
+    <div class="detail-card fade-in" style="animation-delay:0.3s" style="cursor:pointer">
+      <div class="detail-card-label">Pro Tip</div>
+      <div class="detail-desc" style="font-size:12px;">${getProTip(currentAsset)}</div>
+    </div>
+  `;
+}
+
+function getProTip(key) {
+  const tips = {
+    multifamily: "Agency debt (Fannie/Freddie) is non-recourse with 30-year am and a supplemental loan option after stabilization. If you're raising for a value-add that will refinance into agency, structure your mezz and preferred equity with exit provisions that don't conflict with agency guidelines. Agency lenders restrict mezzanine debt from certain providers.",
+    commercial: "Life companies are pricing aggressively for high-quality commercial right now. Get quotes from at least 3 life co lenders before accepting bank debt, especially for 10+ year hold periods. Life co rates are fixed for the term; banks will reprice you.",
+    construction: "The OC (overrun contingency) in your construction budget is what sophisticated equity partners will diligence hardest. 5% contingency on a $15M hard cost budget is thin. 10% minimum, 15% for complex builds. Undercapitalized construction is where deals die.",
+    bridge: "Bridge lenders will quote you a rate on the call but bury the real cost in origination, extension fees, and exit fees. True all-in cost on bridge debt is often 150–300bps higher than the stated rate. Model the full cost in your underwriting.",
+    industrial: "Cold storage and food-grade industrial commands premium cap rates (lower, meaning higher value) because the barrier to entry is significantly higher than generic warehouse. If you're developing, cost per SF for cold storage is 3–5x generic industrial, but rents are proportionally higher.",
+    hotel: "Flag matters more than almost any other variable for institutional hotel financing. Branded select-service (Marriott, Hilton, Hyatt flags) underwrite 30–50% better than independent or boutique hotels for debt purposes. The brand is the underwriting.",
+    business: "Seller note negotiation is the highest-leverage part of a business acquisition. Getting a seller to carry 10–15% in a subordinate note reduces your equity check, often improves your cash-on-cash on day one, and aligns the seller's incentive with your success. Most sellers agree when you frame it as trust, not cash conservation."
+  };
+  return tips[key] || "";
+}
+
+// ============================================================
+// BUILDER
+// ============================================================
+
+function syncSliders(changed) {
+  const senior = parseInt(document.getElementById('sl-senior').value);
+  const mezz = parseInt(document.getElementById('sl-mezz').value);
+  const pref = parseInt(document.getElementById('sl-pref').value);
+  const equity = Math.max(0, 100 - senior - mezz - pref);
+
+  document.getElementById('sl-senior-val').textContent = senior + '%';
+  document.getElementById('sl-mezz-val').textContent = mezz + '%';
+  document.getElementById('sl-pref-val').textContent = pref + '%';
+  document.getElementById('sl-equity-val').textContent = equity + '%';
+
+  // Update slider backgrounds
+  ['senior','mezz','pref'].forEach(id => {
+    const el = document.getElementById('sl-' + id);
+    const val = parseInt(el.value);
+    const max = parseInt(el.max);
+    const pctFill = (val / max * 100).toFixed(1);
+    const colors = { senior: 'var(--senior)', mezz: 'var(--mezz)', pref: 'var(--pref-equity)' };
+    el.style.background = `linear-gradient(to right, ${colors[id]} 0%, ${colors[id]} ${pctFill}%, var(--border2) ${pctFill}%, var(--border2) 100%)`;
+  });
+
+  updateBuilder();
+}
+
+function renderBuilder() {
+  // already rendered in HTML
+}
+
+function updateBuilder() {
+  const total = parseFloat(document.getElementById('b-total').value) || 10000000;
+  const targetIRR = parseFloat(document.getElementById('b-irr').value) || 18;
+  const hold = parseFloat(document.getElementById('b-hold').value) || 5;
+  const type = document.getElementById('b-type').value;
+
+  const seniorPct = parseInt(document.getElementById('sl-senior').value);
+  const mezzPct = parseInt(document.getElementById('sl-mezz').value);
+  const prefPct = parseInt(document.getElementById('sl-pref').value);
+  const equityPct = Math.max(0, 100 - seniorPct - mezzPct - prefPct);
+
+  const layers = [
+    { name: 'Senior Debt', pct: seniorPct, color: 'var(--senior)', rate: 7.0 },
+    { name: 'Mezzanine', pct: mezzPct, color: 'var(--mezz)', rate: 13.0 },
+    { name: 'Pref Equity', pct: prefPct, color: 'var(--pref-equity)', rate: 12.0 },
+    { name: 'Common Equity', pct: equityPct, color: 'var(--equity)', rate: null }
+  ];
+
+  // WACOC
+  const wacoc = (seniorPct * 0.07 + mezzPct * 0.13 + prefPct * 0.12) / 100;
+
+  // LTV
+  const debtPct = seniorPct + mezzPct;
+
+  // Render bars
+  const barsEl = document.getElementById('output-bars');
+  barsEl.innerHTML = layers.filter(l => l.pct > 0).map(l => {
+    const amt = (l.pct / 100 * total);
+    const amtStr = amt >= 1000000 ? '$' + (amt/1000000).toFixed(2) + 'M' : '$' + (amt/1000).toFixed(0) + 'K';
+    return `
+      <div class="output-bar-container">
+        <div class="output-bar-row">
+          <div class="output-bar-label">${l.name}</div>
+          <div class="output-bar-track">
+            <div class="output-bar-fill" style="width:${l.pct}%; background:${l.color};">
+              <span class="output-bar-pct">${l.pct}%</span>
+            </div>
+          </div>
+          <div class="output-bar-amount">${amtStr}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Metrics
+  const norms = { multifamily: 65, commercial: 55, construction: 65, bridge: 70, industrial: 65, business: 60, hotel: 55 };
+  const normLTV = norms[type] || 65;
+  const ltvStatus = debtPct <= normLTV ? 'ok' : debtPct <= normLTV + 10 ? 'warn' : 'alert';
+  const equityClass = equityPct >= 20 ? 'ok' : equityPct >= 12 ? 'warn' : 'alert';
+  const wococPct = (wacoc * 100).toFixed(1);
+
+  document.getElementById('output-metrics').innerHTML = `
+    <div class="output-metric ${ltvStatus}">
+      <div class="output-metric-val">${debtPct}%</div>
+      <div class="output-metric-label">Total Leverage</div>
+    </div>
+    <div class="output-metric ${equityClass}">
+      <div class="output-metric-val">${equityPct}%</div>
+      <div class="output-metric-label">Equity Cushion</div>
+    </div>
+    <div class="output-metric gold">
+      <div class="output-metric-val">${wococPct}%</div>
+      <div class="output-metric-label" title="Weighted avg cost of your debt + pref layers blended">WACOC · Blended Cost</div>
+    </div>
+    <div class="output-metric gold">
+      <div class="output-metric-val">$${(total/1000000).toFixed(1)}M</div>
+      <div class="output-metric-label">Total Cap</div>
+    </div>
+  `;
+
+  // Warnings
+  const warnings = [];
+  if (debtPct > normLTV + 10) warnings.push({ type: 'red', msg: `Leverage at ${debtPct}% exceeds typical ${type} range of ${normLTV}%. Lenders will require stronger sponsorship or additional credit enhancement.` });
+  else if (debtPct > normLTV) warnings.push({ type: 'orange', msg: `Leverage slightly above market norms for ${type}. Manageable but expect lender pushback on LTV.` });
+  else warnings.push({ type: 'green', msg: `Leverage within institutional norms for ${type}. Bankable structure.` });
+
+  if (equityPct < 15) warnings.push({ type: 'red', msg: `Equity cushion is thin at ${equityPct}%. Most institutional lenders want to see minimum 20–25% equity in the deal. Consider reducing leverage or bringing in additional equity.` });
+  if (mezzPct > 20) warnings.push({ type: 'orange', msg: `Mezz at ${mezzPct}% is aggressive. Verify intercreditor agreement is in place and that senior lender permits this level of subordinate debt.` });
+  if (prefPct > 20) warnings.push({ type: 'orange', msg: `Preferred equity at ${prefPct}% is high. Returns owed at exit may compress common equity returns significantly. Stress test your waterfall.` });
+
+  document.getElementById('output-warnings').innerHTML = warnings.map(w =>
+    `<div class="warning-item ${w.type}">${w.type === 'red' ? '⚠' : w.type === 'orange' ? '△' : '✓'} &nbsp;${w.msg}</div>`
+  ).join('');
+}
+
+// ============================================================
+// WATERFALL
+// ============================================================
+
+function updateWaterfall() {
+  const exitProceeds = parseFloat(document.getElementById('wf-exit').value) || 14000000;
+  const seniorBal = parseFloat(document.getElementById('wf-senior').value) || 5500000;
+  const mezzBal = parseFloat(document.getElementById('wf-mezz').value) || 1000000;
+  const prefBal = parseFloat(document.getElementById('wf-pref').value) || 1000000;
+  const prefRate = parseFloat(document.getElementById('wf-pref-rate').value) / 100 || 0.10;
+  const hold = parseFloat(document.getElementById('wf-hold').value) || 5;
+  const hurdle = parseFloat(document.getElementById('wf-hurdle').value) / 100 || 0.08;
+
+  const prefAccrued = prefBal * prefRate * hold;
+  const totalEquity = 10000000 - seniorBal - mezzBal - prefBal; // assume $10M deal
+  const prefTotalOwed = prefBal + prefAccrued;
+
+  // Waterfall steps
+  let remaining = exitProceeds;
+  const steps = [];
+
+  // 1. Senior debt repayment
+  const seniorRepay = Math.min(remaining, seniorBal);
+  remaining -= seniorRepay;
+  steps.push({ label: '① Senior Debt Repaid', amount: seniorRepay, color: 'var(--senior)', note: 'Principal balance, first lien' });
+
+  // 2. Mezz repayment + interest (approx)
+  const mezzInterest = mezzBal * 0.13 * hold;
+  const mezzTotal = mezzBal + mezzInterest;
+  const mezzRepay = Math.min(remaining, mezzTotal);
+  remaining -= mezzRepay;
+  steps.push({ label: '② Mezzanine Repaid', amount: mezzRepay, color: 'var(--mezz)', note: `Principal + ${(mezzInterest/1000).toFixed(0)}K accrued interest` });
+
+  // 3. Pref equity return of capital + preferred return
+  const prefRepay = Math.min(remaining, prefTotalOwed);
+  remaining -= prefRepay;
+  steps.push({ label: '③ Pref Equity · Return + Pref', amount: prefRepay, color: 'var(--pref-equity)', note: `$${(prefBal/1000).toFixed(0)}K principal + $${(prefAccrued/1000).toFixed(0)}K accrued @ ${(prefRate*100).toFixed(0)}%/yr` });
+
+  // 4. Common equity return of capital
+  const commonCapital = Math.min(remaining, totalEquity);
+  remaining -= commonCapital;
+  steps.push({ label: '④ Common Equity · Return of Capital', amount: commonCapital, color: 'var(--equity)', note: 'LP + GP capital returned' });
+
+  // 5. Preferred return on common (hurdle)
+  const prefReturn = Math.min(remaining, totalEquity * hurdle * hold);
+  remaining -= prefReturn;
+  steps.push({ label: `⑤ LP Preferred Return · ${(hurdle*100).toFixed(0)}% Hurdle`, amount: prefReturn, color: 'var(--equity)', note: `LP preferred return before promote kicks in` });
+
+  // 6. GP Promote
+  const gpPromote = remaining * 0.20;
+  const lpResidual = remaining * 0.80;
+  if (remaining > 0) {
+    steps.push({ label: '⑥ LP Residual Profit · 80%', amount: lpResidual, color: '#4a8c6a', note: '80% of excess after hurdle' });
+    steps.push({ label: '⑦ GP Promote · 20%', amount: gpPromote, color: '#8ca44a', note: 'Sponsor carried interest above hurdle' });
+  }
+
+  // RENDER
+  const maxAmt = Math.max(...steps.map(s => s.amount));
+  const wfEl = document.getElementById('waterfall-visual');
+  wfEl.innerHTML = steps.map(s => `
+    <div class="waterfall-item" style="margin-bottom:6px;">
+      <div class="output-bar-row" style="width:100%">
+        <div class="output-bar-label" style="width:220px; font-size:10px;">${s.label}</div>
+        <div class="output-bar-track" style="flex:1;">
+          <div class="output-bar-fill" style="width:${Math.min(100,(s.amount/maxAmt)*100).toFixed(1)}%; background:${s.color}20; border-left:3px solid ${s.color};">
+            <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:${s.color}; font-weight:600;">
+              $${s.amount >= 1000000 ? (s.amount/1000000).toFixed(2)+'M' : (s.amount/1000).toFixed(0)+'K'}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--text3); margin-left:222px; padding-top:2px; margin-bottom:8px;">${s.note}</div>
+    </div>
+  `).join('');
+
+  // Summary
+  const equity = totalEquity > 0 ? totalEquity : 2500000;
+  const equityReturn = commonCapital + prefReturn + lpResidual;
+  const em = ((equityReturn + equity) / equity).toFixed(2);
+
+  document.getElementById('waterfall-summary').innerHTML = `
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px;">
+      <div class="output-metric ${remaining < 0 ? 'alert' : 'ok'}">
+        <div class="output-metric-val">$${exitProceeds >= 1000000 ? (exitProceeds/1000000).toFixed(2)+'M' : (exitProceeds/1000).toFixed(0)+'K'}</div>
+        <div class="output-metric-label">Exit Proceeds</div>
+      </div>
+      <div class="output-metric gold">
+        <div class="output-metric-val">${em}x</div>
+        <div class="output-metric-label">Equity Multiple (LP)</div>
+      </div>
+      <div class="output-metric ${gpPromote > 0 ? 'ok' : 'alert'}">
+        <div class="output-metric-val">$${gpPromote >= 1000000 ? (gpPromote/1000000).toFixed(2)+'M' : (gpPromote/1000).toFixed(0)+'K'}</div>
+        <div class="output-metric-label">GP Promote Earned</div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('waterfall-explanation').innerHTML = `
+    The waterfall above shows exactly how $${(exitProceeds/1000000).toFixed(1)}M in exit proceeds flows through this capital stack over a ${hold}-year hold. Senior debt comes off the top first, always. Then mezz clears its balance plus accrued interest. Preferred equity recoups its capital plus the ${(prefRate*100).toFixed(0)}% annual preferred return that's been accruing since day one. Only after every debt and preferred equity claim is satisfied does common equity start seeing money. The LP preferred return (${(hurdle*100).toFixed(0)}% hurdle) must be satisfied before the GP earns any promote. Once that hurdle is cleared, profits split 80/20, with the GP taking 20% as the carried interest for executing the deal.<br><br>
+    This is the structure most institutional real estate deals run on. The details change, but the logic doesn't: risk goes up as you go higher in the stack, and so does the expected return. Senior lenders sleep well at night. Common equity is where the fortunes are made and lost.
+  `;
+}
+
+// ============================================================
+// GLOSSARY
+// ============================================================
+
+function renderGlossary() {
+  const colorMap = { gold: 'var(--gold)', blue: 'var(--blue)', green: 'var(--green)', purple: 'var(--purple)', red: 'var(--red)' };
+  const gg = document.getElementById('glossary-grid');
+  gg.innerHTML = GLOSSARY_TERMS.map(t => `
+    <div class="gloss-card fade-in">
+      <div class="gloss-card-badge" style="border-color:${colorMap[t.color]}; color:${colorMap[t.color]}">${t.badge}</div>
+      <div class="gloss-card-term">${t.term}</div>
+      <div class="gloss-card-def">${t.def}</div>
+    </div>
+  `).join('');
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (tab === 'builder') { renderBuilder(); updateBuilder(); }
+  if (tab === 'waterfall') updateWaterfall();
+  if (tab === 'explore') renderExplore();
+  if (tab === 'glossary') renderGlossary();
+}
+
+// ============================================================
+// IMPORT FROM DEAL BUILDER → WATERFALL
+// ============================================================
+function importFromBuilder() {
+  const total   = parseFloat(document.getElementById('b-total').value) || 10000000;
+  const hold    = parseFloat(document.getElementById('b-hold').value)  || 5;
+  const senior  = parseInt(document.getElementById('sl-senior').value) / 100;
+  const mezz    = parseInt(document.getElementById('sl-mezz').value)   / 100;
+  const pref    = parseInt(document.getElementById('sl-pref').value)   / 100;
+
+  // Populate waterfall fields from builder state
+  document.getElementById('wf-senior').value = Math.round(total * senior);
+  document.getElementById('wf-mezz').value   = Math.round(total * mezz);
+  document.getElementById('wf-pref').value   = Math.round(total * pref);
+  document.getElementById('wf-hold').value   = hold;
+  // Suggest exit proceeds at 1.4x total as a starting point
+  document.getElementById('wf-exit').value   = Math.round(total * 1.4);
+
+  updateWaterfall();
+
+  // Flash the import button as confirmation
+  const btn = event.target;
+  const orig = btn.textContent;
+  btn.textContent = '✓ Imported';
+  btn.style.background = 'var(--green)';
+  btn.style.color = '#000';
+  setTimeout(() => {
+    btn.textContent = orig;
+    btn.style.background = 'var(--gold)';
+    btn.style.color = '#000';
+  }, 1800);
+}
+
+// ============================================================
+// COPY DEAL SUMMARY
+// ============================================================
+function copyDealSummary() {
+  const total   = parseFloat(document.getElementById('b-total').value) || 10000000;
+  const type    = document.getElementById('b-type').value;
+  const hold    = document.getElementById('b-hold').value;
+  const irr     = document.getElementById('b-irr').value;
+  const senior  = parseInt(document.getElementById('sl-senior').value);
+  const mezz    = parseInt(document.getElementById('sl-mezz').value);
+  const pref    = parseInt(document.getElementById('sl-pref').value);
+  const equity  = Math.max(0, 100 - senior - mezz - pref);
+  const wacoc   = ((senior * 0.07 + mezz * 0.13 + pref * 0.12) / 100 * 100).toFixed(1);
+  const fmt     = (n) => '$' + (n >= 1000000 ? (n/1000000).toFixed(2) + 'M' : (n/1000).toFixed(0) + 'K');
+
+  const lines = [
+    '── DEAL STRUCTURE SUMMARY ──────────────────',
+    `Asset Type:       ${type.charAt(0).toUpperCase() + type.slice(1)}`,
+    `Total Capital:    ${fmt(total)}`,
+    `Hold Period:      ${hold} years`,
+    `Target IRR:       ${irr}%`,
+    '',
+    '── CAPITAL STACK ───────────────────────────',
+    `Senior Debt:      ${senior}%  (${fmt(total * senior / 100)})`,
+    mezz  > 0 ? `Mezzanine:        ${mezz}%  (${fmt(total * mezz  / 100)})` : null,
+    pref  > 0 ? `Pref Equity:      ${pref}%  (${fmt(total * pref  / 100)})` : null,
+    `Common Equity:    ${equity}%  (${fmt(total * equity / 100)})`,
+    '',
+    '── METRICS ─────────────────────────────────',
+    `Total Leverage:   ${senior + mezz}%`,
+    `Equity Cushion:   ${equity}%`,
+    `WACOC:            ${wacoc}%`,
+    '',
+    'Generated by Capital Stack Intelligence · Capital Unlocked',
+  ].filter(l => l !== null).join('\n');
+
+  navigator.clipboard.writeText(lines).then(() => {
+    const btn = document.getElementById('copy-btn');
+    const orig = btn.innerHTML;
+    btn.innerHTML = '✓ Copied';
+    btn.style.borderColor = 'var(--green)';
+    btn.style.color = 'var(--green)';
+    setTimeout(() => {
+      btn.innerHTML = orig;
+      btn.style.borderColor = 'var(--border2)';
+      btn.style.color = 'var(--text3)';
+    }, 2000);
+  }).catch(() => {
+    // Fallback for non-HTTPS / older browsers
+    const ta = document.createElement('textarea');
+    ta.value = lines;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  });
+}
+
+// ============================================================
+// MODAL & TOUR
+// ============================================================
+function closeModal() {
+  document.getElementById('onboarding-modal').classList.add('hidden');
+}
+function closeModalStartTour() {
+  closeModal();
+  setTimeout(startTour, 300);
+}
+
+// ============================================================
+// WELCOME BANNER (removed - replaced by Start Here callout)
+// ============================================================
+
+// ============================================================
+// GUIDED TOUR
+// ============================================================
+const TOUR_STEPS = [
+  {
+    label: 'Step 1 of 6 · Navigation',
+    title: 'Four tabs, one tool',
+    desc: 'Everything lives in these four tabs. Explore Stack is your reference library. Deal Builder is where you structure real deals. Return Waterfall shows you exit math. Deep Glossary covers every term you\'ll hear from lenders and investors.',
+    target: '.tabs',
+    position: 'bottom',
+    tabTo: 'explore'
+  },
+  {
+    label: 'Step 2 of 6 · Asset Classes',
+    title: 'Pick your asset class here',
+    desc: 'This sidebar has all 7 asset classes. Click any one and the capital stack for that asset type loads instantly with real institutional ranges, not textbook diagrams. Start with the one you\'re actively working on.',
+    target: '.sidebar',
+    position: 'right',
+    tabTo: 'explore'
+  },
+  {
+    label: 'Step 3 of 6 · Capital Stack',
+    title: 'This is the capital stack',
+    desc: 'Each bar is a layer of financing. Top = highest risk, highest return. Bottom = lowest risk, first paid. The bar height reflects its percentage of total capitalization. Click any layer to see exactly what it is, what it costs, and how enforcement works.',
+    target: '.stack-container',
+    position: 'right',
+    tabTo: 'explore'
+  },
+  {
+    label: 'Step 4 of 6 · Deal Builder',
+    title: 'Build your actual deal structure here',
+    desc: 'Enter your deal size, drag the sliders to allocate each layer. Common equity fills automatically. Live warnings fire if your structure is outside institutional norms for your asset type. Fix problems before you pitch.',
+    target: '.tabs',
+    position: 'bottom',
+    tabTo: 'builder'
+  },
+  {
+    label: 'Step 5 of 6 · Return Waterfall',
+    title: 'Simulate your exit before you raise',
+    desc: 'Input exit proceeds and watch money flow through the stack in the exact sequence institutional deals run. Senior debt off the top, through mezz, pref equity, LP return, then GP promote. Your investors are running this math while you pitch.',
+    target: '.tabs',
+    position: 'bottom',
+    tabTo: 'waterfall'
+  },
+  {
+    label: 'Step 6 of 6 · You\'re ready',
+    title: 'Start with your asset class',
+    desc: 'Go to Explore Stack, pick your asset class from the left sidebar, and click through every layer. By the time you\'ve done that once, you\'ll be able to walk any investor through your capital stack without notes.',
+    target: '.tabs',
+    position: 'bottom',
+    tabTo: 'explore',
+    isLast: true
+  }
+];
+
+let tourStep = 0;
+
+function startTour() {
+  dismissBanner();
+  tourStep = 0;
+  document.getElementById('tour-overlay').classList.remove('tour-hidden');
+  document.getElementById('tour-overlay').classList.add('active');
+  renderTourStep();
+}
+
+function endTour() {
+  document.getElementById('tour-overlay').classList.add('tour-hidden');
+  document.getElementById('tour-overlay').classList.remove('active');
+}
+
+function tourNext() {
+  if (tourStep >= TOUR_STEPS.length - 1) { endTour(); return; }
+  tourStep++;
+  renderTourStep();
+}
+
+function renderTourStep() {
+  const step = TOUR_STEPS[tourStep];
+
+  // Switch tab if needed
+  if (step.tabTo) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + step.tabTo).classList.add('active');
+    if (step.tabTo === 'builder') { renderBuilder(); updateBuilder(); }
+    if (step.tabTo === 'waterfall') updateWaterfall();
+    if (step.tabTo === 'explore') renderExplore();
+    // Scroll to top so highlight is in view
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  const targetEl = document.querySelector(step.target);
+  const hl  = document.getElementById('tour-highlight');
+  const tt  = document.getElementById('tour-tooltip');
+
+  if (targetEl) {
+    // Use getBoundingClientRect for viewport-relative coords, then add scrollY for absolute
+    const rect = targetEl.getBoundingClientRect();
+    const scrollY = window.scrollY;
+    const pad = 6;
+
+    hl.style.top    = (rect.top  + scrollY - pad) + 'px';
+    hl.style.left   = Math.max(4, rect.left - pad) + 'px';
+    hl.style.width  = (rect.width  + pad * 2) + 'px';
+    hl.style.height = (rect.height + pad * 2) + 'px';
+
+    // Tooltip positioning — keep within viewport width
+    const ttWidth = 300;
+    const vpWidth = window.innerWidth;
+
+    if (step.position === 'bottom') {
+      let left = rect.left;
+      if (left + ttWidth > vpWidth - 16) left = vpWidth - ttWidth - 16;
+      if (left < 8) left = 8;
+      tt.style.top  = (rect.bottom + scrollY + 14) + 'px';
+      tt.style.left = left + 'px';
+      tt.className  = 'tour-tooltip arrow-top';
+    } else {
+      // right — but fall back to below if not enough space
+      const spaceRight = vpWidth - rect.right - 16;
+      if (spaceRight >= ttWidth + 16) {
+        tt.style.top  = (rect.top + scrollY) + 'px';
+        tt.style.left = (rect.right + 16) + 'px';
+        tt.className  = 'tour-tooltip arrow-left';
+      } else {
+        // Fall back to below
+        let left = rect.left;
+        if (left + ttWidth > vpWidth - 16) left = vpWidth - ttWidth - 16;
+        if (left < 8) left = 8;
+        tt.style.top  = (rect.bottom + scrollY + 14) + 'px';
+        tt.style.left = left + 'px';
+        tt.className  = 'tour-tooltip arrow-top';
+      }
+    }
+  }
+
+  document.getElementById('tour-step-label').textContent = step.label;
+  document.getElementById('tour-step-title').textContent = step.title;
+  document.getElementById('tour-step-desc').textContent  = step.desc;
+
+  const nextBtn = document.getElementById('tour-next-btn');
+  nextBtn.textContent = step.isLast ? 'Finish ✓' : 'Next →';
+
+  const dotsEl = document.getElementById('tour-dots');
+  dotsEl.innerHTML = TOUR_STEPS.map((_, i) =>
+    `<div class="tour-dot ${i === tourStep ? 'active' : ''}"></div>`
+  ).join('');
+}
+
+// ============================================================
+// GUIDE SECTION TOGGLE
+// ============================================================
+function toggleGuideSection(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+}
+
+function activateHowTo() {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-howto').classList.add('active');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderExplore();
+updateWaterfall();
+renderGlossary();
+</script>
+</body>
+</html>
